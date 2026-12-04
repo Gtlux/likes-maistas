@@ -1,30 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { notify } from "@/lib/toast";
+import { reserveAction } from "@/server/reservations/actions";
 
 /**
- * Rezervavimo blokas (maketas wfk3). Svečias nukreipiamas prisijungti (TS16);
- * pats rezervavimas ir apmokėjimas įjungiami 5 etape.
+ * Rezervavimo blokas (maketas wfk3). Svečias nukreipiamas prisijungti (TS16), klientas – į apmokėjimo langą (R20).
  */
 export function ReserveBox({
+  offerId,
   price,
   max,
   mode,
   loginHref,
 }: {
+  offerId: number;
   price: number;
   max: number;
   mode: "guest" | "client" | "other";
   loginHref: string;
 }) {
   const t = useTranslations("offerPage");
+  const tAll = useTranslations();
+  const router = useRouter();
   const [quantity, setQuantity] = useState(1);
+  const [pending, startTransition] = useTransition();
+
+  function reserve() {
+    startTransition(async () => {
+      const r = await reserveAction(offerId, quantity);
+      // Sėkmės atveju serverio veiksmas nukreipia į apmokėjimo langą
+      if (r && !r.ok) {
+        notify.error(tAll.has(r.error ?? "") ? tAll(r.error!) : tAll("errors.unexpected"));
+        setQuantity(1);
+        router.refresh();
+      }
+    });
+  }
   return (
     <div className="grid gap-3 rounded-lg border-2 p-4">
       {mode !== "other" && (
@@ -66,13 +85,13 @@ export function ReserveBox({
         </Button>
       )}
       {mode === "client" && (
-        <Button type="button" size="lg" disabled>
-          {t("reserve")}
+        <Button type="button" size="lg" disabled={pending} onClick={reserve}>
+          {pending ? tAll("reservations.reserving") : t("reserve")}
         </Button>
       )}
-      <p className="text-muted-foreground text-sm">
-        {mode === "guest" ? t("loginToReserve") : mode === "client" ? t("reserveSoon") : t("onlyClients")}
-      </p>
+      {mode !== "client" && (
+        <p className="text-muted-foreground text-sm">{mode === "guest" ? t("loginToReserve") : t("onlyClients")}</p>
+      )}
       {mode !== "other" && <p className="text-muted-foreground text-sm">{t("reserveHint")}</p>}
     </div>
   );

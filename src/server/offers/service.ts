@@ -2,10 +2,15 @@ import { Prisma, type Offer, type OfferStatus, type ReservationStatus, type User
 
 import { getConfig } from "@/lib/config";
 import { prisma } from "@/lib/db";
-import { localDayRange } from "@/lib/format";
+import { formatPrice, localDayRange } from "@/lib/format";
 import { boundingBox } from "@/lib/geo";
 import { offerReasonSchema, offerSchema, serializeAllergens, type SearchParams } from "@/lib/validation/offers";
+import { serverT } from "@/lib/i18n-server";
 import { audit } from "@/server/admin/audit";
+import { deliverEmails, notify } from "@/server/notifications/service";
+import { cancelPaymentIntentSafely, processRefund } from "@/server/payments/service";
+import { cancelPaidReservation, failPendingReservation } from "@/server/reservations/internal";
+import { expireReservations } from "@/server/reservations/service";
 import { DomainError } from "@/server/errors";
 import { getGeocoder } from "@/server/restaurants/geocoder";
 import { canPublish, getOwnRestaurant } from "@/server/restaurants/service";
@@ -176,37 +181,103 @@ export async function cancelImpacts(offerIds: number[]): Promise<Map<number, Can
   return map;
 }
 
+type CloseResult = { notificationIds: number[]; refundPaymentIds: number[]; paymentIntentIds: string[] };
+
 /**
- * R17: darbuotojas atšaukia pasiūlymą nurodęs priežastį. Būsena CANCELLED – galutinė.
- * Rezervacijų atšaukimas ir pinigų grąžinimas prijungiami 5 etape (tada rezervacijų dar nėra).
+ * R17: atšaukto ar pašalinto pasiūlymo rezervacijos. PAID → CANCELLED su grąžinimu, PENDING_PAYMENT → FAILED
+ * (PaymentIntent atšaukiamas). Informuojami klientai. Kviečiama transakcijos viduje, išoriniai veiksmai – `afterClose`.
+ */
+export async function closeOfferReservations(
+  tx: Tx,
+  offer: Offer & { restaurant: { name: string } },
+  type: "OFFER_CANCELLED" | "OFFER_REMOVED",
+  reason: string,
+  now: Date,
+  userId: number,
+): Promise<CloseResult> {
+  const result: CloseResult = { notificationIds: [], refundPaymentIds: [], paymentIntentIds: [] };
+  const reservations = await tx.reservation.findMany({
+    where: { offerId: offer.id, status: { in: ["PAID", "PENDING_PAYMENT"] } },
+    include: { payment: { select: { providerOperationId: true } } },
+  });
+  const t = serverT();
+  const prefix = type === "OFFER_CANCELLED" ? "offerCancelled" : "offerRemoved";
+  for (const r of reservations) {
+    const options = { returnQuantity: false, userId };
+    let paid = false;
+    if (r.status === "PAID") {
+      const paymentId = await cancelPaidReservation(tx, r, reason, now, options);
+      if (paymentId === null) continue;
+      result.refundPaymentIds.push(paymentId);
+      paid = true;
+    } else {
+      if (!(await failPendingReservation(tx, r, reason, now, options))) continue;
+      if (r.payment) result.paymentIntentIds.push(r.payment.providerOperationId);
+    }
+    const params = {
+      title: offer.title,
+      restaurant: offer.restaurant.name,
+      reason,
+      amount: formatPrice(Number(r.amount), getConfig().APP_CURRENCY),
+    };
+    result.notificationIds.push(
+      await notify(
+        {
+          recipientId: r.clientId,
+          type,
+          text: paid ? t(`notifications.text.${prefix}Paid`, params) : t(`notifications.text.${prefix}Pending`, params),
+          link: "/rezervacijos",
+          emailRequired: true,
+        },
+        tx,
+      ),
+    );
+  }
+  return result;
+}
+
+/** Po transakcijos: grąžinimai, PaymentIntent atšaukimas, laiškai. */
+export async function afterClose(result: CloseResult, now = new Date()) {
+  for (const id of result.paymentIntentIds) await cancelPaymentIntentSafely(id);
+  for (const id of result.refundPaymentIds) await processRefund(id, now);
+  await deliverEmails(result.notificationIds);
+}
+
+/**
+ * R17: darbuotojas atšaukia pasiūlymą nurodęs priežastį. Būsena CANCELLED – galutinė;
+ * rezervacijos atšaukiamos, pinigai grąžinami, klientai informuojami.
  */
 export async function cancelOffer(user: User, offerId: number, input: unknown, now = new Date()): Promise<Offer> {
   const { reason } = parse(offerReasonSchema, input);
-  return prisma.$transaction(async (tx) => {
-    const { offer } = await getOwnOfferForUpdate(tx, user, offerId);
+  const { updated, result } = await prisma.$transaction(async (tx) => {
+    const { offer, restaurant } = await getOwnOfferForUpdate(tx, user, offerId);
     if (!EDITABLE_STATUSES.includes(offer.status)) throw new DomainError("offers.notCancellable");
     const updated = await tx.offer.update({
       where: { id: offer.id },
       data: { status: "CANCELLED", reason, statusChangedAt: now },
     });
+    const result = await closeOfferReservations(tx, { ...offer, restaurant }, "OFFER_CANCELLED", reason, now, user.id);
     await audit(
       {
         userId: user.id,
         action: "pasiūlymas_atšauktas",
         entityType: "pasiūlymas",
         entityId: offer.id,
-        data: { reason },
+        data: { reason, grąžinimai: result.refundPaymentIds.length },
       },
       tx,
     );
-    return updated;
+    return { updated, result };
   });
+  await afterClose(result, now);
+  return updated;
 }
 
 // ---------- darbuotojo sąrašas (wf5) ----------
 
 export async function listOwnOffers(user: User, status?: OfferStatus, now = new Date()) {
   const restaurant = await getOwnRestaurant(user);
+  await expireReservations(now);
   await closeExpiredOffers(now);
   const offers = await prisma.offer.findMany({
     where: { restaurantId: restaurant.id, ...(status ? { status } : {}) },
@@ -276,6 +347,7 @@ async function resolveCenter(params: SearchParams) {
  * Atstumas – Haversino formulė SQL užklausoje, prieš tai atrenkama pagal stačiakampį (indeksas `[lat, lng]`).
  */
 export async function searchOffers(params: SearchParams, now = new Date()): Promise<SearchResult> {
+  await expireReservations(now);
   await closeExpiredOffers(now);
   const { center, source, addressNotFound } = await resolveCenter(params);
   const box = boundingBox(center, params.radius);
@@ -350,6 +422,7 @@ export async function searchOffers(params: SearchParams, now = new Date()): Prom
 
 /** Viešas pasiūlymo langas. Nepatvirtintų restoranų ir pašalinti pasiūlymai nerodomi. */
 export async function getPublicOffer(offerId: number, now = new Date()) {
+  await expireReservations(now);
   await closeExpiredOffers(now);
   const offer = await prisma.offer.findUnique({
     where: { id: offerId },

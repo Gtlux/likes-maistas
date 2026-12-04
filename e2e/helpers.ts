@@ -76,3 +76,30 @@ export function localInput(days: number, time: string) {
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vilnius" }).format(d);
   return `${date}T${time}`;
 }
+
+/** Restoranas su išmokų sąskaita ir aktyviu pasiūlymu atskiroje vietoje. */
+export async function createOfferScene(offer: Partial<Prisma.OfferUncheckedCreateInput> = {}) {
+  const loc = uniqueLocation();
+  const staff = await createRestaurantUser({
+    name: `Kepykla ${Date.now()}`,
+    payoutAccountId: "acct_fake_e2e",
+    lat: loc.lat,
+    lng: loc.lng,
+  });
+  const created = await prisma.offer.create({
+    data: {
+      restaurantId: staff.restaurantId!,
+      title: `Rinkinys ${Math.random().toString(36).slice(2, 7)}`,
+      description: "Šviežia",
+      allergens: "GLUTEN",
+      quantity: 5,
+      remainingQuantity: 5,
+      originalPrice: 8,
+      discountPrice: 3.5,
+      pickupStart: new Date(Date.now() + 3 * 3600_000),
+      pickupEnd: new Date(Date.now() + 5 * 3600_000),
+      ...offer,
+    },
+  });
+  return { staff, offer: created };
+}

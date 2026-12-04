@@ -241,7 +241,15 @@
     "text": {
       "newRestaurant": "Restoranas „{name}“ pateikė registraciją. Peržiūrėkite ir priimkite sprendimą.",
       "registrationApproved": "Restorano „{name}“ registracija patvirtinta. Susiekite išmokų sąskaitą ir galėsite skelbti pasiūlymus.",
-      "registrationRejected": "Restorano „{name}“ registracija atmesta. Priežastis: {reason}. Galite registruotis iš naujo tuo pačiu el. paštu."
+      "registrationRejected": "Restorano „{name}“ registracija atmesta. Priežastis: {reason}. Galite registruotis iš naujo tuo pačiu el. paštu.",
+      "reservationConfirmed": "Rezervacija „{title}“ × {quantity} apmokėta ({amount}). Atsiėmimo kodas: {code}. Atsiimkite {date} {start}–{end}: {restaurant}, {address}.",
+      "reservationCancelled": "Rezervacija „{title}“ atšaukta. {amount} bus grąžinta į jūsų mokėjimo kortelę.",
+      "refundDone": "Grąžinta {amount} už rezervaciją „{title}“. Pinigai sąskaitoje pasirodys per kelias darbo dienas.",
+      "refundFailedAdmin": "Nepavyko grąžinti {amount} už rezervaciją Nr. {reservation} (mokėjimas {operation}). Patikrinkite Stripe skydelyje.",
+      "offerCancelledPaid": "Pasiūlymas „{title}“ ({restaurant}) atšauktas. Priežastis: {reason}. Jūsų rezervacija atšaukta, {amount} bus grąžinta.",
+      "offerCancelledPending": "Pasiūlymas „{title}“ ({restaurant}) atšauktas. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja.",
+      "offerRemovedPaid": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Jūsų rezervacija atšaukta, {amount} bus grąžinta.",
+      "offerRemovedPending": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja."
     }
   },
   "restaurantRegistration": {
@@ -473,8 +481,83 @@
     "reserve": "Rezervuoti ir apmokėti",
     "reserveHint": "Rezervacija galioja 10 min., per kurias reikia ją apmokėti.",
     "loginToReserve": "Prisijunkite, kad galėtumėte rezervuoti",
-    "reserveSoon": "Rezervavimas bus įjungtas netrukus.",
     "onlyClients": "Rezervuoti gali tik klientai.",
     "unavailable": "Šio pasiūlymo rezervuoti nebegalima ({status})."
+  },
+  "reservations": {
+    "title": "Mano rezervacijos",
+    "filters": {
+      "visos": "Visos",
+      "aktyvios": "Aktyvios",
+      "istorija": "Istorija"
+    },
+    "filterLabel": "Filtruoti rezervacijas",
+    "columns": {
+      "offer": "Pasiūlymas",
+      "restaurant": "Restoranas ir adresas",
+      "quantity": "Kiekis",
+      "amount": "Suma",
+      "pickup": "Atsiėmimo laikas",
+      "status": "Būsena",
+      "actions": "Veiksmai"
+    },
+    "empty": "Rezervacijų nėra.",
+    "browse": "Ieškoti pasiūlymų",
+    "hint": "Atšaukti galima iki atsiėmimo pradžios. Atšaukus visa suma grąžinama.",
+    "refundStatus": {
+      "REFUNDING": "grąžinama",
+      "REFUNDED": "grąžinta",
+      "REFUND_FAILED": "grąžinimas vėluoja"
+    },
+    "statusWithRefund": "{status} ({refund})",
+    "showCode": "Rodyti kodą",
+    "codeTitle": "Atsiėmimo kodas",
+    "codeHint": "Parodykite šį kodą restorane.",
+    "pay": "Apmokėti",
+    "cancel": "Atšaukti",
+    "cancelTitle": "Atšaukti rezervaciją „{title}“?",
+    "cancelText": "Rezervacija bus atšaukta, o {amount} grąžinta į jūsų mokėjimo kortelę.",
+    "confirmCancel": "Atšaukti rezervaciją",
+    "keep": "Grįžti",
+    "cancelled": "Rezervacija atšaukta. Pinigai grąžinami.",
+    "paymentCancelled": "Rezervacija atšaukta.",
+    "notFound": "Rezervacija nerasta.",
+    "notPending": "Ši rezervacija jau nebelaukia apmokėjimo.",
+    "notCancellable": "Šios rezervacijos atšaukti negalima.",
+    "tooLate": "Atšaukti galima tik iki atsiėmimo pradžios.",
+    "notEnough": "Likusio kiekio nepakanka. Pasirinkite mažesnį kiekį.",
+    "unavailable": "Šio pasiūlymo rezervuoti nebegalima.",
+    "banned": "Rezervuoti laikinai draudžiama, nes neatsiėmėte kelių rezervacijų.",
+    "bannedUntil": "Rezervuoti draudžiama iki {date}, nes per 30 dienų neatsiėmėte 3 rezervacijų.",
+    "reserving": "Rezervuojama..."
+  },
+  "payment": {
+    "title": "Apmokėjimas",
+    "validFor": "Rezervacija galioja dar {time}",
+    "validHint": "Neapmokėjus per 10 min. rezervacija nebegalioja",
+    "summaryPickup": "Atsiėmimas ",
+    "toPay": "Mokėti:",
+    "secure": "Saugus mokėjimas (Stripe)",
+    "testMode": "Testinis mokėjimas – tikri pinigai nenuskaitomi. Kortelė 4000 0000 0000 0002 – atmetama.",
+    "cardNumber": "Kortelės numeris",
+    "expiry": "Galioja iki",
+    "cvc": "CVC",
+    "payButton": "Mokėti {amount}",
+    "cancel": "Atšaukti",
+    "processing": "Mokėjimas apdorojamas...",
+    "processingSlow": "Mokėjimas vis dar apdorojamas. Atnaujinkite puslapį po kelių akimirkų.",
+    "declined": "Mokėjimas atmestas.",
+    "formUnavailable": "Mokėjimo forma nepasiekiama. Bandykite vėliau.",
+    "paidTitle": "Rezervacija apmokėta",
+    "paidHint": "Parodykite šį kodą restorane",
+    "paidSummary": "Atsiėmimas <pickup></pickup> · Sumokėta {amount}",
+    "cancelUntil": "Atšaukti galima iki atsiėmimo pradžios ({time}). Kodas visada matomas lange „Mano rezervacijos“.",
+    "myReservations": "Mano rezervacijos",
+    "failedTitle": "Rezervacija nebegalioja",
+    "failedText": "Rezervacija neapmokėta per 10 min., atšaukta arba mokėjimas atmestas. Pinigai nenuskaityti.",
+    "backToOffer": "Grįžti į pasiūlymą"
+  },
+  "payments": {
+    "unavailable": "Mokėjimų paslauga šiuo metu nepasiekiama. Bandykite vėliau."
   }
 }

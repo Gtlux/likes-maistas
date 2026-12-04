@@ -6,6 +6,7 @@ import { OfferPhoto } from "@/components/offers/offer-photo";
 import { PickupTime } from "@/components/offers/pickup-time";
 import { PriceTag } from "@/components/offers/price-tag";
 import { ReserveBox } from "@/components/offers/reserve-box";
+import { formatDateTime } from "@/lib/format";
 import { formatDistance, haversineKm } from "@/lib/geo";
 import { parseSearchParams, searchQuery, type RawSearchParams } from "@/lib/search-params";
 import { parseAllergens } from "@/lib/validation/offers";
@@ -41,6 +42,8 @@ export default async function OfferPage({
   const mapHref = `https://www.openstreetmap.org/?mlat=${restaurant.lat}&mlon=${restaurant.lng}#map=17/${restaurant.lat}/${restaurant.lng}`;
   const allergens = parseAllergens(offer.allergens);
   const reservable = isReservable(offer);
+  const banned = !!user?.reservationBannedUntil && user.reservationBannedUntil > new Date();
+  const tRes = await getTranslations("reservations");
   const self = `/pasiulymai/${offer.id}${query ? `?${query}` : ""}`;
 
   return (
@@ -72,8 +75,13 @@ export default async function OfferPage({
             discountPrice={Number(offer.discountPrice)}
             remaining={offer.remainingQuantity}
           />
-          {reservable ? (
+          {reservable && banned ? (
+            <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+              {tRes("bannedUntil", { date: formatDateTime(user!.reservationBannedUntil!) })}
+            </p>
+          ) : reservable ? (
             <ReserveBox
+              offerId={offer.id}
               price={Number(offer.discountPrice)}
               max={offer.remainingQuantity}
               mode={!user ? "guest" : user.role === "CLIENT" ? "client" : "other"}

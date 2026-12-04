@@ -314,3 +314,12 @@ model TestEmail {
   @@index([to])
   @@map("bandomieji_laiškai")
 }
+
+// Techninė lentelė (ne D3 ER): apdoroti mokėjimų teikėjo įvykiai, kad tas pats webhook būtų apdorotas tik kartą (PT4).
+model ProcessedEvent {
+  id          String   @id @map("įvykio_id")
+  type        String   @map("tipas")
+  processedAt DateTime @default(now()) @map("apdorota")
+
+  @@map("apdoroti_įvykiai")
+}

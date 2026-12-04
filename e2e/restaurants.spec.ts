@@ -29,6 +29,8 @@ async function registerRestaurant(page: Page, name: string, email: string) {
 }
 
 async function logout(page: Page) {
+  // Užvesta pelė sustabdo pranešimo (toast) laikmatį; siauram ekrane jis dengia antraštę su mygtuku
+  await page.mouse.move(1, (page.viewportSize()?.height ?? 600) - 1);
   await page.getByRole("button", { name: "Atsijungti" }).click();
   await expect(page.getByRole("link", { name: "Prisijungti" })).toBeVisible();
 }

@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–3 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–5 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -67,8 +67,16 @@ npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 - Pasiūlymą galima redaguoti, kol jis aktyvus ar išparduotas; jei jau rezervuota – kainos ir atsiėmimo laikas užrakinami. Atšaukiama nurodžius priežastį.
 - Pasibaigus atsiėmimo laikui pasiūlymas uždaromas automatiškai.
 - Pradžios puslapis `/` – paieška (matoma ir svečiams): adresas arba „Mano vieta“, spindulys, kaina, atsiėmimo diena; rezultatai rikiuojami pagal atstumą, rodomi sąraše ir OpenStreetMap žemėlapyje. Jei žemėlapis nepasiekiamas – rodomas tik sąrašas.
-- Pasiūlymo langas `/pasiulymai/<id>`; svečias, spaudžiantis „Rezervuoti ir apmokėti“, nukreipiamas prisijungti. Pats rezervavimas – 5 etape.
+- Pasiūlymo langas `/pasiulymai/<id>`; svečias, spaudžiantis „Rezervuoti ir apmokėti“, nukreipiamas prisijungti.
 - Nuotraukos: `IMAGE_STORAGE=local` – kataloge `uploads/` (pateikiamos per `/api/nuotraukos/…`), `supabase` – viešame Supabase Storage „bucket“ (`S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`).
+
+## Rezervavimas ir mokėjimai
+
+- Klientas pasirenka kiekį ir spaudžia „Rezervuoti ir apmokėti“ – rezervacija galioja 10 min. Apmokėjimo lange `/rezervacijos/<id>/apmoketi` rodomas laikmatis, santrauka ir mokėjimo forma; apmokėjus – 6 simbolių atsiėmimo kodas (taip pat el. laiške ir „Mano rezervacijose“).
+- Mokėjimo rezultatas priimamas tik iš webhook `POST /api/webhooks/stripe` (parašas tikrinamas, tas pats įvykis apdorojamas kartą).
+- `PAYMENT_PROVIDER=fake`: rodoma testinė kortelės forma, kortelė `4000 0000 0000 0002` atmetama, kitos – sėkmingos (maršrutas `/api/test/mokejimai` veikia tik šiame režime).
+- `PAYMENT_PROVIDER=stripe`: Stripe Payment Element (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Vietoje webhook persiunčiamas `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+- „Mano rezervacijos“ `/rezervacijos`: kodas, atšaukimas iki atsiėmimo pradžios (visa suma grąžinama). Restoranui atšaukus pasiūlymą apmokėtos rezervacijos atšaukiamos ir pinigai grąžinami, klientai informuojami.
 
 ## Testai ir kokybė
 
