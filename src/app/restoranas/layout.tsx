@@ -16,16 +16,21 @@ export default async function RestaurantLayout({ children }: { children: React.R
     : null;
   const tStatus = await getTranslations("restaurantStatus");
   const t = await getTranslations("nav.restaurant");
+  const unread = await unreadCount(user.id);
   const items = [
     { href: "/restoranas/pasiulymai", label: t("offers") },
     { href: "/restoranas/atsiemimas", label: t("pickup") },
     { href: "/restoranas/suvestine", label: t("summary") },
     { href: "/restoranas/duomenys", label: t("details") },
-    { href: "/restoranas/pranesimai", label: withCountBadge(t("notifications"), await unreadCount(user.id)) },
+    { href: "/restoranas/pranesimai", label: withCountBadge(t("notifications"), unread) },
     { href: "/restoranas/paskyra", label: t("account") },
   ];
   return (
-    <SidebarLayout items={items} title={restaurant?.name ?? user.name}>
+    <SidebarLayout
+      items={items}
+      title={restaurant?.name ?? user.name}
+      notifications={{ href: "/restoranas/pranesimai", count: unread }}
+    >
       {restaurant && restaurant.status !== "APPROVED" && (
         <p role="status" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           {tStatus(restaurant.status, { reason: restaurant.rejectionReason ?? "" })}

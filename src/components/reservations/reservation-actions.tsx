@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -18,8 +18,22 @@ import {
 import { notify } from "@/lib/toast";
 import { cancelReservationAction } from "@/server/reservations/actions";
 
-/** „Rodyti kodą“ (wfk5). */
-export function ShowCodeButton({ code, title }: { code: string; title: string }) {
+/** „Rodyti kodą“ (wfk5, D2 4.4): kodas, patiekalas, kiekis, restorano adresas ir atsiėmimo laikas. */
+export function ShowCodeButton({
+  code,
+  title,
+  quantity,
+  restaurant,
+  address,
+  pickup,
+}: {
+  code: string;
+  title: string;
+  quantity: number;
+  restaurant: string;
+  address: string;
+  pickup: ReactNode;
+}) {
   const t = useTranslations("reservations");
   const tAll = useTranslations();
   return (
@@ -32,9 +46,7 @@ export function ShowCodeButton({ code, title }: { code: string; title: string })
       <DialogContent closeLabel={tAll("errors.close")}>
         <DialogHeader>
           <DialogTitle>{t("codeTitle")}</DialogTitle>
-          <DialogDescription>
-            {title} · {t("codeHint")}
-          </DialogDescription>
+          <DialogDescription>{t("codeHint")}</DialogDescription>
         </DialogHeader>
         <p
           className="rounded-xl border-4 px-4 py-5 text-center font-mono text-4xl font-bold tracking-[0.3em]"
@@ -42,6 +54,18 @@ export function ShowCodeButton({ code, title }: { code: string; title: string })
         >
           {code}
         </p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="pickup-code-details">
+          <dt className="text-muted-foreground">{t("columns.offer")}</dt>
+          <dd className="font-semibold">
+            {title} × {quantity}
+          </dd>
+          <dt className="text-muted-foreground">{t("columns.restaurant")}</dt>
+          <dd>
+            {restaurant}, {address}
+          </dd>
+          <dt className="text-muted-foreground">{t("columns.pickup")}</dt>
+          <dd>{pickup}</dd>
+        </dl>
       </DialogContent>
     </Dialog>
   );

@@ -38,7 +38,14 @@ export default async function MyReservationsPage({ searchParams }: { searchParam
     const actions =
       r.status === "PAID" ? (
         <div className="flex gap-2">
-          <ShowCodeButton code={r.pickupCode!} title={r.offer.title} />
+          <ShowCodeButton
+            code={r.pickupCode!}
+            title={r.offer.title}
+            quantity={r.quantity}
+            restaurant={r.offer.restaurant.name}
+            address={r.offer.restaurant.address}
+            pickup={<PickupTime start={r.offer.pickupStart} end={r.offer.pickupEnd} now={now} />}
+          />
           {r.offer.pickupStart > now && (
             <CancelReservationButton reservationId={r.id} title={r.offer.title} amount={amount} />
           )}

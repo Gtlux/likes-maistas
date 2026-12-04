@@ -3,30 +3,43 @@ import { getTranslations } from "next-intl/server";
 
 import { InstallButton } from "@/components/pwa/install-button";
 
+import { withCountBadge } from "./count-badge";
 import { LogoutButton } from "./logout-button";
 import { NavLink } from "./nav-link";
 
 type Item = { href: string; label: React.ReactNode };
 
-/** Restorano darbuotojo ir administratoriaus išdėstymas su šoniniu meniu (IR1, maketas wf5). */
+/**
+ * Restorano darbuotojo ir administratoriaus išdėstymas su šoniniu meniu (IR1, maketas wf5).
+ * Viršutinėje juostoje – nuoroda „Pranešimai (n)“ ir vardas, kaip maketuose wf5–wf12.
+ */
 export async function SidebarLayout({
   items,
   title,
+  notifications,
   children,
 }: {
   items: Item[];
   title: string;
+  notifications: { href: string; count: number };
   children: React.ReactNode;
 }) {
   const t = await getTranslations();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-muted/40 flex items-center justify-between gap-2 border-b px-4 py-2">
+      <header className="bg-muted/40 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-4 py-2">
         <Link href="/" className="font-semibold">
           {t("app.name")}
         </Link>
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="text-muted-foreground truncate text-sm">{title}</span>
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <Link
+            href={notifications.href}
+            className="hover:bg-muted rounded-md px-2 py-1 text-sm whitespace-nowrap"
+            data-testid="top-notifications"
+          >
+            {withCountBadge(t("nav.notifications"), notifications.count)}
+          </Link>
+          <span className="text-muted-foreground max-w-full truncate text-sm">{title}</span>
           <InstallButton />
           <LogoutButton />
         </div>

@@ -82,3 +82,16 @@ test("TS36 pranešimų nustatymus mato ir keičia tik klientas", async ({ page }
   await page.goto("/pranesimai");
   await expect(page).toHaveURL(/\/restoranas\//);
 });
+
+test("IR1 restorano viršutinėje juostoje – „Pranešimai (n)“ (maketai wf5–wf12)", async ({ page }) => {
+  const staff = await createRestaurantUser();
+  await prisma.notification.create({
+    data: { recipientId: staff.id, type: "POST_REMINDER", text: "Laikas paskelbti pasiūlymą" },
+  });
+  await login(page, staff.email);
+  const top = page.getByTestId("top-notifications");
+  await expect(top.getByTestId("count-badge")).toHaveText("1");
+  await top.click();
+  await expect(page).toHaveURL(/\/restoranas\/pranesimai$/);
+  await expect(page.getByRole("heading", { name: "Pranešimai" })).toBeVisible();
+});

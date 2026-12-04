@@ -44,6 +44,10 @@ test("TS17 rezervavimas → apmokėjimas → kodas ir „Mano rezervacijos“", 
   await expect(row).toContainText("7,00 €");
   await row.getByRole("button", { name: "Rodyti kodą" }).click();
   await expect(page.getByRole("dialog").getByTestId("pickup-code")).toHaveText(code);
+  // D2 4.4: kodo lange – pasiūlymas, kiekis, restoranas, adresas ir atsiėmimo laikas
+  const details = page.getByRole("dialog").getByTestId("pickup-code-details");
+  await expect(details).toContainText(`${offer.title} × 2`);
+  await expect(details).toContainText("Gedimino pr.");
 });
 
 test("TS18 kiekio nepakanka – pranešimas, rezervacija nesukurta", async ({ page }) => {

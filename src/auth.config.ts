@@ -14,7 +14,7 @@ export function isSessionExpired(token: { role?: string; loginAt?: number }, now
 export const authConfig = {
   trustHost: true,
   pages: { signIn: "/prisijungti" },
-  // JWT slapukas atnaujinamas kiekvieną kartą naudojant, todėl 30 d. skaičiuojamos nuo paskutinio aktyvumo.
+  // JWT slapukas atnaujinamas įkeliant puslapį (middleware.ts, S118), todėl 30 d. skaičiuojamos nuo paskutinio aktyvumo.
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_S },
   providers: [],
   callbacks: {

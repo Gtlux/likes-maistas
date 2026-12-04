@@ -133,7 +133,7 @@ DATABASE_URL=postgresql://likes:likes@localhost:5432/likes_maistas_test DIRECT_U
 
 Docker Compose testinę DB `likes_maistas_test` sukuria automatiškai (`docker/init-test-db.sql`). Pirmą kartą Playwright naršyklę įdiekite `npx playwright install chromium`.
 
-Testavimo scenarijai (TS01–TS49 su panaudos atvejais, žingsniais ir testų failais) – `docs/testavimas/scenarijai.md`, rezultatai ir padengimas – `docs/testavimas/ataskaita.md`, rankinis Stripe testavimo režimo scenarijus – `docs/testavimas/stripe-rankinis.md`. Testų pavadinimai prasideda scenarijaus ID (pvz. `TS17 ...`).
+Testavimo scenarijai (TS01–TS49 su panaudos atvejais, žingsniais ir testų failais) – `docs/testavimas/scenarijai.md`, rezultatai ir padengimas – `docs/testavimas/ataskaita.md`, rankinis Stripe testavimo režimo scenarijus – `docs/testavimas/stripe-rankinis.md`, galutinė peržiūra pagal D2, D3 ir maketus bei žinomi trūkumai – `docs/testavimas/perziura.md`. Testų pavadinimai prasideda scenarijaus ID (pvz. `TS17 ...`).
 
 ## Struktūra
 

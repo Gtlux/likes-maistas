@@ -203,7 +203,8 @@
       "Platforma jungia maitinimo įstaigas, kurios parduoda likusį maistą su nuolaida, ir klientus, kurie jį rezervuoja, apmoka ir atsiima įstaigoje.",
       "Klientas rezervuoja pasiūlymą ir per 10 min. jį apmoka. Apmokėjus suteikiamas atsiėmimo kodas, kurį reikia parodyti įstaigoje atsiėmimo laiku.",
       "Rezervaciją galima atšaukti iki atsiėmimo pradžios – pinigai grąžinami. Neatsiėmus maisto, pinigai negrąžinami. Per 30 dienų neatsiėmus trijų rezervacijų, rezervuoti draudžiama 7 dienas.",
-      "Įstaiga atsako už maisto kokybę, alergenų informaciją ir atitiktį VMVT reikalavimams.",
+      "Maisto pardavėjas yra įstaiga, o platforma – tik tarpininkė tarp įstaigos ir kliento.",
+      "Registruodamasi įstaiga nurodo VMVT registracijos numerį ir patvirtina, kad skelbia tik klientams nepatiektą, vartoti tinkamą maistą. Už maisto saugą, kokybę ir alergenų informaciją (Reglamentas (ES) Nr. 1169/2011) atsako įstaiga.",
       "Platforma gali užblokuoti paskyrą, jei pažeidžiamos šios taisyklės."
     ],
     "privacyTitle": "Privatumo politika",
