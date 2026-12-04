@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–2 etapai (projekto pagrindas; paskyros ir autentifikacija). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–3 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -27,7 +27,7 @@ npm run db:seed
 npm run dev
 ```
 
-Demonstracinės paskyros (slaptažodis `Demo12345`): `admin@demo.lt` (administratorius), `kepykla@demo.lt`, `kavine@demo.lt`, `restoranas@demo.lt` (restoranai), `jonas@demo.lt`, `ona@demo.lt` (klientai). `npm run db:seed -- --reset` išvalo DB ir įkelia duomenis iš naujo.
+Demonstracinės paskyros (slaptažodis `Demo12345`): `admin@demo.lt` (administratorius), `kepykla@demo.lt`, `kavine@demo.lt`, `restoranas@demo.lt` (restoranai; „Upė“ dar be išmokų sąskaitos), `parduotuve@demo.lt` (registracija laukia patvirtinimo), `jonas@demo.lt`, `ona@demo.lt` (klientai). `npm run db:seed -- --reset` išvalo DB ir įkelia duomenis iš naujo.
 
 ## Aplinkos kintamieji
 
@@ -51,6 +51,13 @@ Visi kintamieji su paaiškinimais – `.env.example`. Jie tikrinami `src/lib/con
 ```bash
 npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 ```
+
+## Restoranai
+
+- Restoranas registruojasi `/registracija/restoranas`, patvirtina el. paštą; tik tada registraciją mato administratorius (`/admin/restoranai`) ir gauna pranešimą.
+- Administratorius patvirtina arba atmeta su priežastimi; restoranui siunčiamas laiškas. Atmestas restoranas gali registruotis iš naujo tuo pačiu el. paštu.
+- Patvirtintas restoranas `/restoranas/duomenys` keičia duomenis ir spaudžia „Susieti Stripe paskyrą“. Su `PAYMENT_PROVIDER=fake` sąskaita susiejama iškart, su `stripe` – per Stripe Connect Express onboarding.
+- Adresai geokoduojami: `GEOCODER=fake` (pastovios koordinatės Vilniuje) arba `nominatim` (reikia `NOMINATIM_USER_AGENT` su kontaktu).
 
 ## Testai ir kokybė
 

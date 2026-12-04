@@ -76,7 +76,7 @@
     }
   },
   "errors": {
-    "notFound": "Puslapis nerastas.",
+    "notFound": "Įrašas nerastas.",
     "backHome": "Grįžti į pradžią",
     "validation": "Patikrinkite pažymėtus laukus.",
     "unexpected": "Įvyko klaida. Bandykite dar kartą vėliau.",
@@ -85,7 +85,10 @@
     "tokenInvalid": "Nuoroda neteisinga arba jau panaudota.",
     "tokenExpired": "Nuorodos galiojimas pasibaigė. Paprašykite naujos.",
     "deleteHasPaidReservations": "Paskyros ištrinti negalima, kol turite apmokėtų ir dar neatsiimtų rezervacijų.",
-    "close": "Uždaryti"
+    "close": "Uždaryti",
+    "geocoderUnavailable": "Adreso paieškos paslauga šiuo metu nepasiekiama. Bandykite vėliau.",
+    "alreadyDecided": "Dėl šios registracijos jau priimtas sprendimas.",
+    "restaurantNotApproved": "Veiksmas galimas tik patvirtintam restoranui."
   },
   "validation": {
     "required": "Privalomas laukas.",
@@ -99,7 +102,11 @@
     "passwordMismatch": "Slaptažodžiai nesutampa.",
     "consent": "Reikia sutikti su naudojimosi taisyklėmis ir privatumo politika.",
     "currentPasswordRequired": "Norėdami pakeisti slaptažodį, įveskite dabartinį.",
-    "currentPasswordWrong": "Neteisingas slaptažodis."
+    "currentPasswordWrong": "Neteisingas slaptažodis.",
+    "tooShort": "Per trumpa reikšmė.",
+    "companyCode": "Įmonės kodą sudaro 9 (arba 7) skaitmenys.",
+    "time": "Laikas turi būti formatu VV:MM, pvz. 17:00.",
+    "addressNotFound": "Adresas nerastas. Patikslinkite gatvę, namo numerį ir miestą."
   },
   "auth": {
     "login": {
@@ -202,5 +209,125 @@
       "Naudojami tik būtini sesijos slapukai.",
       "Paskyros duomenis galite peržiūrėti ir pakeisti, o kliento paskyrą – ir ištrinti. Ištrynus asmens duomenys nuasmeninami, tačiau finansiniai įrašai saugomi, kaip reikalauja įstatymai."
     ]
+  },
+  "restaurantType": {
+    "RESTAURANT": "Restoranas",
+    "CAFE": "Kavinė",
+    "BAKERY": "Kepykla",
+    "SHOP": "Parduotuvė"
+  },
+  "notifications": {
+    "types": {
+      "NEW_OFFER": "Naujas pasiūlymas netoliese",
+      "RESERVATION_CONFIRMED": "Rezervacija patvirtinta",
+      "PICKUP_REMINDER": "Priminimas atsiimti",
+      "POST_REMINDER": "Priminimas paskelbti",
+      "RESERVATION_CANCELLED": "Rezervacija atšaukta",
+      "OFFER_CANCELLED": "Pasiūlymas atšauktas",
+      "OFFER_REMOVED": "Pasiūlymas pašalintas",
+      "REFUND_DONE": "Pinigai grąžinti",
+      "REFUND_FAILED": "Grąžinimas nepavyko",
+      "RESERVATION_BAN": "Rezervuoti laikinai draudžiama",
+      "ACCOUNT_BLOCKED": "Paskyra užblokuota",
+      "ACCOUNT_UNBLOCKED": "Paskyra atblokuota",
+      "NEW_RESTAURANT_REGISTRATION": "Nauja restorano registracija",
+      "REGISTRATION_APPROVED": "Registracija patvirtinta",
+      "REGISTRATION_REJECTED": "Registracija atmesta",
+      "RESTAURANT_DEACTIVATED": "Restoranas pažymėtas neaktyviu"
+    },
+    "text": {
+      "newRestaurant": "Restoranas „{name}“ pateikė registraciją. Peržiūrėkite ir priimkite sprendimą.",
+      "registrationApproved": "Restorano „{name}“ registracija patvirtinta. Susiekite išmokų sąskaitą ir galėsite skelbti pasiūlymus.",
+      "registrationRejected": "Restorano „{name}“ registracija atmesta. Priežastis: {reason}. Galite registruotis iš naujo tuo pačiu el. paštu."
+    }
+  },
+  "restaurantRegistration": {
+    "title": "Restorano registracija",
+    "restaurantSection": "Restorano duomenys",
+    "accountSection": "Restorano paskyros prisijungimo duomenys",
+    "name": "Restorano pavadinimas",
+    "companyCode": "Įmonės kodas",
+    "type": "Tipas",
+    "phone": "Telefonas",
+    "address": "Adresas",
+    "addressPlaceholder": "Gatvė, namo nr., miestas",
+    "vmvtNumber": "VMVT registracijos nr.",
+    "accountName": "Profilio pavadinimas",
+    "email": "El. paštas (prisijungimui)",
+    "password": "Slaptažodis",
+    "passwordConfirm": "Pakartokite slaptažodį",
+    "submit": "Pateikti registraciją",
+    "hint": "Registraciją peržiūrės administratorius, sprendimas bus išsiųstas el. paštu.",
+    "doneTitle": "Patvirtinkite el. paštą",
+    "doneText": "Išsiuntėme patvirtinimo nuorodą. Patvirtinus el. paštą, registraciją peržiūrės administratorius ir sprendimą atsiųs el. paštu."
+  },
+  "adminRestaurants": {
+    "title": "Restoranų registracijos",
+    "filters": {
+      "PENDING": "Laukia patvirtinimo",
+      "APPROVED": "Patvirtinti",
+      "REJECTED": "Atmesti",
+      "INACTIVE": "Neaktyvūs"
+    },
+    "colName": "Pavadinimas",
+    "colType": "Tipas",
+    "colSubmitted": "Pateikta",
+    "empty": "Registracijų nėra.",
+    "select": "Pasirinkite registraciją sąraše.",
+    "companyCode": "Įmonės kodas",
+    "type": "Tipas",
+    "address": "Adresas",
+    "phone": "Telefonas",
+    "vmvtNumber": "VMVT registracijos nr.",
+    "accountEmail": "Paskyros el. paštas",
+    "status": "Būsena",
+    "rejectionReason": "Atmetimo priežastis",
+    "reasonLabel": "Atmetimo priežastis (privaloma atmetant)",
+    "approve": "Patvirtinti",
+    "reject": "Atmesti",
+    "approved": "Registracija patvirtinta, restoranui išsiųstas laiškas.",
+    "rejected": "Registracija atmesta, restoranui išsiųstas laiškas.",
+    "confirmRejectTitle": "Atmesti registraciją?",
+    "confirmRejectText": "Restoranui bus išsiųstas laiškas su priežastimi. Sprendimo pakeisti negalėsite.",
+    "cancel": "Atšaukti"
+  },
+  "restaurantDetails": {
+    "title": "Restorano duomenys",
+    "name": "Pavadinimas",
+    "companyCode": "Įmonės kodas",
+    "vmvtNumber": "VMVT registracijos nr.",
+    "address": "Adresas",
+    "phone": "Telefonas",
+    "description": "Aprašymas",
+    "openingHours": "Darbo laikas",
+    "openingHoursPlaceholder": "I–V 7:00–20:00, VI 8:00–15:00",
+    "reminderTime": "Priminimo laikas",
+    "reminderHint": "Kasdien šiuo laiku priminsime paskelbti likusį maistą.",
+    "save": "Išsaugoti pakeitimus",
+    "saved": "Restorano duomenys išsaugoti.",
+    "addressHint": "Pakeitus adresą, koordinatės žemėlapyje apskaičiuojamos iš naujo.",
+    "readOnly": "Duomenis keisti galima tik patvirtinus registraciją.",
+    "payout": {
+      "title": "Išmokų sąskaita",
+      "accountId": "Stripe Connect sąskaitos ID",
+      "status": "Būsena",
+      "linked": "Susieta",
+      "notLinked": "Nesusieta",
+      "connect": "Susieti Stripe paskyrą",
+      "reconnect": "Susieti kitą Stripe paskyrą",
+      "info": "Į šią sąskaitą pervedamos sumos už įvykdytas ir neatsiimtas rezervacijas, atskaičius platformos komisinį.",
+      "warning": "Svarbu: kol išmokų sąskaita neįvesta, pasiūlymų skelbti negalima.",
+      "result": {
+        "linked": "Išmokų sąskaita susieta.",
+        "incomplete": "Stripe duomenys dar neužpildyti. Spauskite „Susieti Stripe paskyrą“ ir užbaikite registraciją.",
+        "invalid": "Nepavyko susieti išmokų sąskaitos.",
+        "pakartoti": "Stripe nuoroda nebegalioja. Bandykite dar kartą."
+      }
+    }
+  },
+  "restaurantStatus": {
+    "PENDING": "Registracija laukia administratoriaus patvirtinimo. Sprendimą atsiųsime el. paštu.",
+    "REJECTED": "Registracija atmesta. Priežastis: {reason}. Galite registruotis iš naujo tuo pačiu el. paštu.",
+    "INACTIVE": "Restoranas pažymėtas neaktyviu."
   }
 }

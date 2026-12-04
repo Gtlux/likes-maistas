@@ -1,5 +1,5 @@
 /**
- * Demonstraciniai duomenys: 1 administratorius, 3 patvirtinti restoranai Vilniuje,
+ * Demonstraciniai duomenys: 1 administratorius, 3 patvirtinti restoranai Vilniuje, 1 laukianti registracija,
  * 2 klientai ir keli pasiūlymai. Visų paskyrų slaptažodis – DEMO_PASSWORD.
  *
  * Naudojimas:
@@ -122,6 +122,31 @@ async function main() {
     });
     created.push(r);
   }
+
+  // Registracija, laukianti administratoriaus sprendimo (el. paštas jau patvirtintas).
+  await prisma.restaurant.create({
+    data: {
+      name: "Parduotuvė „Žalia“",
+      companyCode: "304512348",
+      type: RestaurantType.SHOP,
+      address: "Vilniaus g. 20, Vilnius",
+      lat: 54.684512,
+      lng: 25.280101,
+      phone: "+37060000004",
+      vmvtNumber: "VMVT-0004",
+      status: "PENDING",
+      account: {
+        create: {
+          name: "Parduotuvė Žalia",
+          email: "parduotuve@demo.lt",
+          passwordHash,
+          role: "RESTAURANT",
+          status: "ACTIVE",
+          consentAt: now,
+        },
+      },
+    },
+  });
 
   for (const [i, c] of [
     { name: "Jonas Jonaitis", email: "jonas@demo.lt", phone: "+37061111111" },

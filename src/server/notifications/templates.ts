@@ -41,3 +41,8 @@ export function resetPasswordTemplate(name: string, url: string): Template {
     { label: "Nustatyti naują slaptažodį", url },
   );
 }
+
+/** Bendras pranešimo laiškas (R29). Išsamūs PN6 šablonai – 7 etape. */
+export function notificationEmailTemplate(title: string, name: string, text: string, url?: string): Template {
+  return layout(title, [`Sveiki, ${name}!`, text], url ? { label: "Atidaryti platformoje", url } : undefined);
+}

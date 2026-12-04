@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
-import type { z } from "zod";
 
 import { getConfig } from "@/lib/config";
 import { prisma } from "@/lib/db";
@@ -9,12 +8,12 @@ import {
   clientRegistrationSchema,
   deleteAccountSchema,
   emailOnlySchema,
-  fieldErrorsOf,
   loginSchema,
   resetPasswordSchema,
 } from "@/lib/validation/users";
 import { audit, auditError } from "@/server/admin/audit";
 import { DomainError } from "@/server/errors";
+import { parse } from "@/server/validation";
 import { getEmailSender } from "@/server/notifications/email";
 import { resetPasswordTemplate, verifyEmailTemplate } from "@/server/notifications/templates";
 import { hashPassword, verifyPassword } from "./password";
@@ -23,12 +22,6 @@ import { generateToken, hashToken, RESET_PASSWORD_TTL_MS, VERIFY_EMAIL_TTL_MS } 
 export const MAX_FAILED_LOGINS = 5; // R2
 export const LOCK_DURATION_MS = 15 * 60 * 1000; // R2
 export const DELETED_USER_NAME = "Ištrintas vartotojas"; // R6
-
-function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
-  const r = schema.safeParse(input);
-  if (!r.success) throw new DomainError("errors.validation", fieldErrorsOf(r.error));
-  return r.data;
-}
 
 function isUniqueViolation(e: unknown): boolean {
   return typeof e === "object" && e !== null && "code" in e && (e as { code: string }).code === "P2002";
