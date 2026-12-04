@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { deleteAccountSchema, type DeleteAccountInput } from "@/lib/validation/users";
+import { clearOfflineReservations } from "@/lib/offline-store";
 import { deleteAccountAction } from "@/server/users/actions";
 
 /** R6: kliento paskyros ištrynimas su slaptažodžiu ir patvirtinimo langu. */
@@ -30,7 +31,10 @@ export function DeleteAccount() {
     resolver: zodResolver(deleteAccountSchema),
     defaultValues: { password: "" },
   });
-  const { submit, pending } = useServerForm(form, deleteAccountAction);
+  const { submit, pending } = useServerForm(form, (values: DeleteAccountInput) => {
+    clearOfflineReservations();
+    return deleteAccountAction(values);
+  });
   return (
     <div className="grid gap-2">
       <Dialog open={open} onOpenChange={setOpen}>

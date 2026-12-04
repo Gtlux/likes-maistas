@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { InstallButton } from "@/components/pwa/install-button";
+
 import { LogoutButton } from "./logout-button";
 import { NavLink } from "./nav-link";
 
@@ -25,6 +27,7 @@ export async function SidebarLayout({
         </Link>
         <div className="flex min-w-0 items-center gap-2">
           <span className="text-muted-foreground truncate text-sm">{title}</span>
+          <InstallButton />
           <LogoutButton />
         </div>
       </header>

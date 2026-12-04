@@ -2,11 +2,13 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { PickupTime } from "@/components/offers/pickup-time";
+import { SaveOfflineReservations } from "@/components/pwa/offline-reservations";
 import { CancelReservationButton, ShowCodeButton } from "@/components/reservations/reservation-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getConfig } from "@/lib/config";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice, formatTime } from "@/lib/format";
+import type { OfflineReservation } from "@/lib/offline-store";
 import { cn } from "@/lib/utils";
 import { RESERVATION_FILTERS, type ReservationFilter } from "@/lib/validation/reservations";
 import { listClientReservations } from "@/server/reservations/service";
@@ -60,8 +62,25 @@ export default async function MyReservationsPage({ searchParams }: { searchParam
     };
   });
 
+  // 9 etapas: apmokėtų rezervacijų kodai išsaugomi naršyklėje, kad būtų matomi be interneto.
+  // „Istorija“ apmokėtų nerodo, todėl tame filtre kopija neperrašoma.
+  const offline: OfflineReservation[] | null =
+    filter === "istorija"
+      ? null
+      : reservations
+          .filter((r) => r.status === "PAID" && r.pickupCode)
+          .map((r) => ({
+            id: r.id,
+            title: r.offer.title,
+            restaurant: r.offer.restaurant.name,
+            address: r.offer.restaurant.address,
+            code: r.pickupCode!,
+            pickup: `${formatDate(r.offer.pickupStart)} ${formatTime(r.offer.pickupStart)}–${formatTime(r.offer.pickupEnd)}`,
+          }));
+
   return (
     <section className="grid gap-6">
+      {offline && <SaveOfflineReservations items={offline} />}
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <nav aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
         {RESERVATION_FILTERS.map((f) => (

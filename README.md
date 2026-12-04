@@ -106,6 +106,13 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/c
 - „Nepavykę grąžinimai“ `/admin/grazinimai`: grąžinimai, kurių nepavyko atlikti po 3 pakartojimų, su Stripe operacijos ID – juos reikia sutvarkyti rankiniu būdu. Meniu rodo jų skaičių.
 - Visi administratoriaus veiksmai įrašomi į veiksmų žurnalą (`veiksmų_žurnalas`).
 
+## PWA
+
+- Programą galima įsidiegti telefone ar kompiuteryje: mygtukas „Įdiegti programėlę“ (Chrome, Edge) arba instrukcija iPhone / iPad Safari naršyklėje.
+- Service worker (`src/app/sw.ts`, `@serwist/next`) surenkamas tik `npm run build` metu; `npm run dev` jo neregistruoja.
+- Be interneto: vieši puslapiai rodomi iš paskutinės kopijos, kiti – puslapis `/offline` su paskutiniais apmokėtų rezervacijų atsiėmimo kodais (saugomi naršyklėje, išvalomi atsijungus). API ir asmeniniai puslapiai nekešuojami.
+- Smulkiau – `docs/pwa.md`. Piktogramos perkuriamos `node scripts/generate-icons.mjs`.
+
 ## Testai ir kokybė
 
 ```bash
@@ -130,7 +137,7 @@ Docker Compose testinę DB `likes_maistas_test` sukuria automatiškai (`docker/i
 - `src/server/<modulis>/` – verslo logika; `src/lib/` – konfigūracija, DB, formatai.
 - `src/messages/lt.json` – visi sąsajos tekstai.
 - `tests/` – Vitest, `e2e/` – Playwright.
-- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`).
+- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`), PWA (`docs/pwa.md`).
 
 ## Diegimas
 

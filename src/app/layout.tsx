@@ -8,7 +8,15 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
-  return { title: { default: t("name"), template: `%s – ${t("name")}` }, description: t("description") };
+  return {
+    title: { default: t("name"), template: `%s – ${t("name")}` },
+    description: t("description"),
+    applicationName: t("name"),
+    // PWA (9 etapas): manifestas ir ikonos
+    manifest: "/manifest.webmanifest",
+    icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: t("shortName"), statusBarStyle: "default" },
+  };
 }
 
 export const viewport: Viewport = {

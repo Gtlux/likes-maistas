@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Likusio maisto platforma",
-    "description": "Restoranų, kavinių ir kepyklų likęs maistas su nuolaida."
+    "description": "Restoranų, kavinių ir kepyklų likęs maistas su nuolaida.",
+    "shortName": "Likęs maistas"
   },
   "nav": {
     "offers": "Pasiūlymai",
@@ -738,5 +739,21 @@
       "operation": "Operacijos ID",
       "cancelled": "Atšaukta"
     }
+  },
+  "pwa": {
+    "install": "Įdiegti programėlę",
+    "installed": "Programėlė įdiegta.",
+    "iosTitle": "Įdiekite programėlę",
+    "iosHint": "Safari naršyklėje spauskite „Bendrinti“, tada „Į pradžios ekraną“.",
+    "dismiss": "Uždaryti",
+    "offlineTitle": "Nėra interneto ryšio",
+    "offlineText": "Šis puslapis neprieinamas be interneto. Kai ryšys atsiras, bandykite dar kartą.",
+    "retry": "Bandyti dar kartą",
+    "savedTitle": "Jūsų apmokėtos rezervacijos",
+    "savedHint": "Išsaugota {date} {time}. Atsiėmimo kodą parodykite restorane.",
+    "savedEmpty": "Išsaugotų rezervacijų nėra. Atidarius „Mano rezervacijas“ su internetu, kodai bus matomi ir be ryšio.",
+    "code": "Kodas",
+    "pickup": "Atsiėmimas",
+    "offlineBanner": "Nėra interneto ryšio – rodomi paskutiniai išsaugoti duomenys."
   }
 }

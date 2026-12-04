@@ -48,3 +48,8 @@ next-env.d.ts
 
 # vietinės nuotraukos (IMAGE_STORAGE=local)
 /uploads/
+
+# service worker (surenkamas `npm run build`)
+/public/sw.js
+/public/sw.js.map
+/public/swe-worker*

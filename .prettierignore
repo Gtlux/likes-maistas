@@ -7,3 +7,5 @@ prisma/migrations
 package-lock.json
 docs/*.docx
 docs/PLANAS.md
+public/sw.js
+public/swe-worker*
