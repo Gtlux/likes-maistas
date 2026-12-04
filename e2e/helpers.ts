@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { PrismaClient, type UserRole } from "@prisma/client";
+import { PrismaClient, type Prisma, type UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 export const prisma = new PrismaClient();
@@ -24,7 +24,7 @@ export async function createUser(role: UserRole = "CLIENT", extra: { restaurantI
   });
 }
 
-export async function createRestaurantUser() {
+export async function createRestaurantUser(extra: Partial<Prisma.RestaurantUncheckedCreateInput> = {}) {
   const restaurant = await prisma.restaurant.create({
     data: {
       name: "E2E kepykla",
@@ -36,9 +36,10 @@ export async function createRestaurantUser() {
       phone: "+37060000001",
       vmvtNumber: "VMVT-E2E",
       status: "APPROVED",
+      ...extra,
     },
   });
-  return createUser("RESTAURANT", { restaurantId: restaurant.id });
+  return createUser("RESTAURANT", { restaurantId: restaurant.id, name: restaurant.name });
 }
 
 export async function login(page: Page, email: string, password = PASSWORD) {
@@ -61,4 +62,17 @@ export async function linkFromLastEmail(to: string): Promise<string> {
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** Atskira vieta kiekvienam testui, kad lygiagretūs testai ir demonstraciniai duomenys nesimaišytų paieškoje. */
+export function uniqueLocation() {
+  // Visas pasaulis: tikimybė, kad du testai (ir ankstesnių paleidimų duomenys) atsidurs 20 km atstumu, nykstamai maža
+  return { lat: -60 + Math.random() * 120, lng: -170 + Math.random() * 340 };
+}
+
+/** `datetime-local` reikšmė Vilniaus laiku po `days` dienų, nurodytą valandą. */
+export function localInput(days: number, time: string) {
+  const d = new Date(Date.now() + days * 86_400_000);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vilnius" }).format(d);
+  return `${date}T${time}`;
 }

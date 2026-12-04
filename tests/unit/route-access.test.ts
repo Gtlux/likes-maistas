@@ -18,14 +18,14 @@ describe("TS39 maršrutų apsauga pagal rolę", () => {
   });
 
   it("darbuotojas ir administratorius – tik savo zonose", () => {
-    expect(routeRedirect("/admin/restoranai", "RESTAURANT")).toBe("/restoranas");
-    expect(routeRedirect("/rezervacijos", "RESTAURANT")).toBe("/restoranas");
-    expect(routeRedirect("/restoranas", "ADMIN")).toBe("/admin");
+    expect(routeRedirect("/admin/restoranai", "RESTAURANT")).toBe("/restoranas/pasiulymai");
+    expect(routeRedirect("/rezervacijos", "RESTAURANT")).toBe("/restoranas/pasiulymai");
+    expect(routeRedirect("/restoranas", "ADMIN")).toBe("/admin/restoranai");
     expect(routeRedirect("/restoranas/duomenys", "RESTAURANT")).toBeNull();
   });
 
   it("prisijungęs vartotojas prisijungimo puslapio nemato", () => {
-    expect(routeRedirect("/prisijungti", "ADMIN")).toBe("/admin");
+    expect(routeRedirect("/prisijungti", "ADMIN")).toBe("/admin/restoranai");
     expect(routeRedirect("/registracija/restoranas", "CLIENT")).toBe("/");
   });
 
@@ -34,7 +34,11 @@ describe("TS39 maršrutų apsauga pagal rolę", () => {
   });
 
   it("rolių pradžios puslapiai", () => {
-    expect([roleHome("CLIENT"), roleHome("RESTAURANT"), roleHome("ADMIN")]).toEqual(["/", "/restoranas", "/admin"]);
+    expect([roleHome("CLIENT"), roleHome("RESTAURANT"), roleHome("ADMIN")]).toEqual([
+      "/",
+      "/restoranas/pasiulymai",
+      "/admin/restoranai",
+    ]);
   });
 
   it("next leidžia tik vidinius kelius", () => {

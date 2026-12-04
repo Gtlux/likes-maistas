@@ -18,6 +18,9 @@ export const configSchema = z
     APP_CURRENCY: z.string().length(3).default("EUR"),
     APP_TIMEZONE: z.string().default("Europe/Vilnius"),
     APP_LOCALE: z.string().default("lt"),
+    // Numatytoji paieškos vieta, kai kliento vieta nežinoma (Vilniaus centras)
+    APP_DEFAULT_LAT: z.coerce.number().min(-90).max(90).default(54.687157),
+    APP_DEFAULT_LNG: z.coerce.number().min(-180).max(180).default(25.279652),
 
     DATABASE_URL: z.string().min(1),
     DIRECT_URL: optionalString,
@@ -50,6 +53,8 @@ export const configSchema = z
     S3_ACCESS_KEY_ID: optionalString,
     S3_SECRET_ACCESS_KEY: optionalString,
     S3_PUBLIC_URL: optionalString,
+    // Vietinė nuotraukų saugykla (IMAGE_STORAGE=local)
+    LOCAL_UPLOAD_DIR: optionalString,
   })
   .superRefine((c, ctx) => {
     const need = (cond: boolean, keys: (keyof typeof c)[], why: string) => {

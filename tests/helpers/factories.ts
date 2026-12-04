@@ -49,7 +49,7 @@ export async function createOffer(restaurantId: number, overrides: Partial<Prism
       restaurantId,
       title: "Pyragas",
       description: "Aprašymas",
-      allergens: "Glitimas",
+      allergens: "GLUTEN",
       quantity: 5,
       remainingQuantity: 5,
       originalPrice: 6,

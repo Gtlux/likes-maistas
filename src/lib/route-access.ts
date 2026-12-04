@@ -1,8 +1,13 @@
 import type { UserRole } from "@prisma/client";
 
-/** Kiekvienos rolės pradžios puslapis (D2 1.2). */
-export function roleHome(role: UserRole): string {
+/** Rolės skydelio sritis (kelio pradžia). */
+export function roleArea(role: UserRole): string {
   return role === "ADMIN" ? "/admin" : role === "RESTAURANT" ? "/restoranas" : "/";
+}
+
+/** Kiekvienos rolės pradžios puslapis (D2 1.2) – iš karto galutinis, kad meniu pažymėtų tinkamą punktą. */
+export function roleHome(role: UserRole): string {
+  return role === "ADMIN" ? "/admin/restoranai" : role === "RESTAURANT" ? "/restoranas/pasiulymai" : "/";
 }
 
 const RULES: { prefix: string; role: UserRole }[] = [

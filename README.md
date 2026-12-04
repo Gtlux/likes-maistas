@@ -41,6 +41,8 @@ Visi kintamieji su paaiškinimais – `.env.example`. Jie tikrinami `src/lib/con
 | `COMMISSION_PERCENT`                                              | Platformos komisinis, numatytai 10                        |
 | `PAYMENT_PROVIDER`, `EMAIL_PROVIDER`, `GEOCODER`, `IMAGE_STORAGE` | Išorinių paslaugų realizacija (`fake`/`local` arba tikra) |
 | `APP_COUNTRY`, `APP_CURRENCY`, `APP_TIMEZONE`, `APP_LOCALE`       | Šalis, valiuta, laiko juosta, kalba                       |
+| `APP_DEFAULT_LAT`, `APP_DEFAULT_LNG`                              | Paieškos vieta, kai kliento vieta nežinoma                |
+| `LOCAL_UPLOAD_DIR`; `S3_*`                                        | Nuotraukos: vietinis katalogas arba Supabase Storage (S3) |
 
 ## Paskyros
 
@@ -58,6 +60,15 @@ npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 - Administratorius patvirtina arba atmeta su priežastimi; restoranui siunčiamas laiškas. Atmestas restoranas gali registruotis iš naujo tuo pačiu el. paštu.
 - Patvirtintas restoranas `/restoranas/duomenys` keičia duomenis ir spaudžia „Susieti Stripe paskyrą“. Su `PAYMENT_PROVIDER=fake` sąskaita susiejama iškart, su `stripe` – per Stripe Connect Express onboarding.
 - Adresai geokoduojami: `GEOCODER=fake` (pastovios koordinatės Vilniuje) arba `nominatim` (reikia `NOMINATIM_USER_AGENT` su kontaktu).
+
+## Pasiūlymai ir paieška
+
+- Restoranas su susieta išmokų sąskaita `/restoranas/pasiulymai` skelbia pasiūlymus („+ Naujas pasiūlymas“): forma su peržiūra, kaip matys klientai, alergenais ir nuotrauka (JPG/PNG/WebP iki 5 MB, sumažinama iki ≤ 1 MB WebP).
+- Pasiūlymą galima redaguoti, kol jis aktyvus ar išparduotas; jei jau rezervuota – kainos ir atsiėmimo laikas užrakinami. Atšaukiama nurodžius priežastį.
+- Pasibaigus atsiėmimo laikui pasiūlymas uždaromas automatiškai.
+- Pradžios puslapis `/` – paieška (matoma ir svečiams): adresas arba „Mano vieta“, spindulys, kaina, atsiėmimo diena; rezultatai rikiuojami pagal atstumą, rodomi sąraše ir OpenStreetMap žemėlapyje. Jei žemėlapis nepasiekiamas – rodomas tik sąrašas.
+- Pasiūlymo langas `/pasiulymai/<id>`; svečias, spaudžiantis „Rezervuoti ir apmokėti“, nukreipiamas prisijungti. Pats rezervavimas – 5 etape.
+- Nuotraukos: `IMAGE_STORAGE=local` – kataloge `uploads/` (pateikiamos per `/api/nuotraukos/…`), `supabase` – viešame Supabase Storage „bucket“ (`S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`).
 
 ## Testai ir kokybė
 

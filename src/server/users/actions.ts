@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/db";
-import { roleHome, safeNext } from "@/lib/route-access";
+import { roleArea, roleHome, safeNext } from "@/lib/route-access";
 import { fieldErrorsOf, loginSchema } from "@/lib/validation/users";
 import { clientIp, runAction } from "@/server/action";
 import type { ActionResult } from "@/server/errors";
@@ -29,7 +29,7 @@ export async function loginAction(values: unknown, next?: string): Promise<Actio
   const user = await prisma.user.findUniqueOrThrow({ where: { email: parsed.data.email }, select: { role: true } });
   const target = safeNext(next);
   // Svetimos rolės puslapis vis tiek būtų nukreiptas middleware, todėl `next` naudojamas tik tos pačios rolės zonai.
-  redirect(target && (user.role === "CLIENT" || target.startsWith(roleHome(user.role))) ? target : roleHome(user.role));
+  redirect(target && (user.role === "CLIENT" || target.startsWith(roleArea(user.role))) ? target : roleHome(user.role));
 }
 
 export async function logoutAction() {
