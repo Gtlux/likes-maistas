@@ -89,3 +89,16 @@ export function localDayRange(now: Date, offsetDays: number, timeZone = DEFAULT_
     localInputToDate(`${formatDate(next, "UTC")}T00:00`, timeZone)!,
   ];
 }
+
+/** Vietinės dienos `2026-11-21` [pradžia, pabaiga) UTC laikais; `null`, jei data neteisinga. */
+export function localDateRange(date: string, timeZone = DEFAULT_TIMEZONE): [Date, Date] | null {
+  const base = new Date(`${date}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(base.getTime()) || formatDate(base, "UTC") !== date)
+    return null;
+  const next = new Date(base);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return [
+    localInputToDate(`${date}T00:00`, timeZone)!,
+    localInputToDate(`${formatDate(next, "UTC")}T00:00`, timeZone)!,
+  ];
+}

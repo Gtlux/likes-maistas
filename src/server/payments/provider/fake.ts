@@ -35,7 +35,7 @@ export class FakePaymentProvider implements PaymentProvider {
     return { id: `re_fake_${rand()}`, status: "succeeded" };
   }
 
-  async transfer() {
+  async transfer(_input: Parameters<PaymentProvider["transfer"]>[0]) {
     return { id: `tr_fake_${rand()}` };
   }
 

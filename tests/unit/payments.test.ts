@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { toPaymentEvent } from "@/server/payments/provider/stripe-events";
-import { generatePickupCode, normalizePickupCode, PICKUP_CODE_ALPHABET } from "@/server/reservations/pickup-code";
+import { normalizePickupCode } from "@/lib/validation/reservations";
+import { generatePickupCode, PICKUP_CODE_ALPHABET } from "@/server/reservations/pickup-code";
 
 describe("R23 atsiėmimo kodas", () => {
   it("6 simboliai be 0/O ir 1/I", () => {

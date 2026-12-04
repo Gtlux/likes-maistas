@@ -249,7 +249,8 @@
       "offerCancelledPaid": "Pasiūlymas „{title}“ ({restaurant}) atšauktas. Priežastis: {reason}. Jūsų rezervacija atšaukta, {amount} bus grąžinta.",
       "offerCancelledPending": "Pasiūlymas „{title}“ ({restaurant}) atšauktas. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja.",
       "offerRemovedPaid": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Jūsų rezervacija atšaukta, {amount} bus grąžinta.",
-      "offerRemovedPending": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja."
+      "offerRemovedPending": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja.",
+      "reservationBan": "Per 30 dienų neatsiėmėte {count} rezervacijų, todėl rezervuoti negalėsite iki {date} {time}. Kitos funkcijos veikia kaip įprasta."
     }
   },
   "restaurantRegistration": {
@@ -559,5 +560,64 @@
   },
   "payments": {
     "unavailable": "Mokėjimų paslauga šiuo metu nepasiekiama. Bandykite vėliau."
+  },
+  "pickupCheck": {
+    "title": "Atsiėmimo kodo patikrinimas",
+    "label": "Įveskite kliento atsiėmimo kodą",
+    "check": "Patikrinti",
+    "valid": "Kodas galioja",
+    "client": "Klientas",
+    "phone": "Telefonas",
+    "offer": "Pasiūlymas",
+    "quantity": "Kiekis",
+    "paid": "Apmokėta",
+    "pickupTime": "Atsiėmimo laikas",
+    "confirm": "Patvirtinti išdavimą",
+    "confirmed": "Išdavimas patvirtintas.",
+    "hint": "Jei kodas neteisingas arba atsiėmimo laikas pasibaigęs, rodomas klaidos pranešimas.",
+    "codeFormat": "Kodą sudaro 6 raidės arba skaitmenys.",
+    "invalid": "Kodas neteisingas. Patikrinkite ir įveskite dar kartą.",
+    "used": "Šis kodas jau panaudotas – užsakymas išduotas.",
+    "cancelled": "Ši rezervacija atšaukta.",
+    "expired": "Atsiėmimo laikas pasibaigęs.",
+    "today": "Šiandienos rezervacijos",
+    "todayEmpty": "Šiandien rezervacijų nėra.",
+    "columns": {
+      "code": "Kodas",
+      "offer": "Pasiūlymas",
+      "quantity": "Kiekis",
+      "status": "Būsena"
+    }
+  },
+  "dailySummary": {
+    "title": "Dienos suvestinė",
+    "date": "Data",
+    "show": "Rodyti",
+    "totals": {
+      "sold": "Parduota porcijų",
+      "pickedUp": "Atsiimta",
+      "noShow": "Neatsiimta",
+      "cancelled": "Atšaukta",
+      "revenue": "Dienos pajamos"
+    },
+    "offers": "Pasiūlymai",
+    "noOffers": "Šią dieną pasiūlymų nebuvo.",
+    "offerColumns": {
+      "offer": "Pasiūlymas",
+      "quantity": "Kiekis",
+      "sold": "Parduota",
+      "pickedUp": "Atsiimta",
+      "noShow": "Neatsiimta",
+      "revenue": "Pajamos"
+    },
+    "reservations": "Rezervacijos",
+    "noReservations": "Šią dieną rezervacijų nebuvo.",
+    "reservationColumns": {
+      "code": "Kodas",
+      "offer": "Pasiūlymas",
+      "quantity": "Kiekis",
+      "amount": "Suma",
+      "status": "Būsena"
+    }
   }
 }

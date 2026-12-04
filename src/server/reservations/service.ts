@@ -2,19 +2,24 @@ import { Prisma, type ReservationStatus, type User } from "@prisma/client";
 
 import { getConfig } from "@/lib/config";
 import { prisma } from "@/lib/db";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice, formatTime } from "@/lib/format";
 import { serverT } from "@/lib/i18n-server";
 import { reserveSchema, type ReservationFilter } from "@/lib/validation/reservations";
 import { audit, auditError } from "@/server/admin/audit";
 import { DomainError } from "@/server/errors";
 import { deliverEmails, notify } from "@/server/notifications/service";
 import { getPaymentProvider } from "@/server/payments/provider";
-import { cancelPaymentIntentSafely, processRefund } from "@/server/payments/service";
+import { cancelPaymentIntentSafely, processPayout, processRefund } from "@/server/payments/service";
 import { parse } from "@/server/validation";
 import { cancelPaidReservation, failPendingReservation } from "./internal";
 
 /** R20: rezervacija galioja 10 min. – per tiek laiko ją reikia apmokėti. */
 export const RESERVATION_TTL_MS = 10 * 60 * 1000;
+
+/** R26: 3 neatsiėmimai per 30 dienų → draudimas rezervuoti 7 dienas. */
+export const NO_SHOW_BAN_LIMIT = 3;
+export const NO_SHOW_WINDOW_MS = 30 * 86_400_000;
+export const RESERVATION_BAN_MS = 7 * 86_400_000;
 
 export const ACTIVE_STATUSES: ReservationStatus[] = ["PENDING_PAYMENT", "PAID"];
 
@@ -30,9 +35,15 @@ function requireClient(user: User) {
  */
 export async function reserve(user: User, input: unknown, now = new Date()): Promise<{ reservationId: number }> {
   requireClient(user);
-  if (user.reservationBannedUntil && user.reservationBannedUntil > now) throw new DomainError("reservations.banned");
   const { offerId, quantity } = parse(reserveSchema, input);
   await expireReservations(now);
+  await markNoShows(now);
+  // Draudimas skaitomas iš DB – jis galėjo atsirasti ką tik pažymėjus neatsiėmimus
+  const fresh = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    select: { reservationBannedUntil: true },
+  });
+  if (fresh.reservationBannedUntil && fresh.reservationBannedUntil > now) throw new DomainError("reservations.banned");
 
   const reservation = await prisma.$transaction(async (tx) => {
     const updated = await tx.$queryRaw<{ id: number; likęs_kiekis: number; nuolaidos_kaina: Prisma.Decimal }[]>`
@@ -132,6 +143,88 @@ export async function expireReservations(now = new Date()): Promise<number> {
   return count;
 }
 
+// ---------- R26 neatsiėmimas ----------
+
+/**
+ * Pasibaigus atsiėmimo laikui PAID → NO_SHOW (pinigai negrąžinami), restoranui inicijuojama išmoka (R26, R28).
+ * Jei klientas per 30 d. turi 3 neatsiėmimus – draudimas rezervuoti 7 d. ir pranešimas.
+ * R34 3 žingsnis; kviečiama ir „tingiai“ prieš rezervavimą, sąrašus ir kodo patikrinimą.
+ */
+export async function markNoShows(now = new Date()): Promise<number> {
+  const due = await prisma.reservation.findMany({
+    where: { status: "PAID", offer: { pickupEnd: { lte: now } } },
+    select: { id: true, clientId: true, payment: { select: { id: true } } },
+    orderBy: { id: "asc" },
+    take: 200,
+  });
+  const notificationIds: number[] = [];
+  const paymentIds: number[] = [];
+  for (const r of due) {
+    const notificationId = await prisma.$transaction(async (tx) => {
+      const changed = await tx.reservation.updateMany({
+        where: { id: r.id, status: "PAID" },
+        data: { status: "NO_SHOW" },
+      });
+      if (changed.count === 0) return undefined;
+      await audit({ action: "rezervacija_neatsiimta", entityType: "rezervacija", entityId: r.id }, tx);
+      return (await banAfterNoShows(tx, r.clientId, now)) ?? null;
+    });
+    if (notificationId === undefined) continue;
+    if (notificationId !== null) notificationIds.push(notificationId);
+    if (r.payment) paymentIds.push(r.payment.id);
+  }
+  await deliverEmails(notificationIds);
+  for (const id of paymentIds) await processPayout(id, now);
+  return paymentIds.length;
+}
+
+/**
+ * R26 draudimas. Skaičiuojami neatsiėmimai per 30 d., bet tik po ankstesnio draudimo pradžios, kad tie patys
+ * neatsiėmimai antrą kartą nesukeltų draudimo. Grąžina pranešimo ID, jei draudimas paskirtas.
+ */
+async function banAfterNoShows(tx: Prisma.TransactionClient, clientId: number, now: Date): Promise<number | null> {
+  const client = await tx.user.findUniqueOrThrow({ where: { id: clientId } });
+  if (client.reservationBannedUntil && client.reservationBannedUntil > now) return null;
+  let since = now.getTime() - NO_SHOW_WINDOW_MS;
+  if (client.reservationBannedUntil) {
+    since = Math.max(since, client.reservationBannedUntil.getTime() - RESERVATION_BAN_MS);
+  }
+  const count = await tx.reservation.count({
+    where: { clientId, status: "NO_SHOW", offer: { pickupEnd: { gt: new Date(since), lte: now } } },
+  });
+  if (count < NO_SHOW_BAN_LIMIT) return null;
+  const until = new Date(now.getTime() + RESERVATION_BAN_MS);
+  // Sąlyginis atnaujinimas: lygiagrečiai žymint du neatsiėmimus draudimas skiriamas vieną kartą
+  const updated = await tx.user.updateMany({
+    where: { id: clientId, OR: [{ reservationBannedUntil: null }, { reservationBannedUntil: { lte: now } }] },
+    data: { reservationBannedUntil: until },
+  });
+  if (updated.count === 0) return null;
+  await audit(
+    {
+      action: "rezervavimo_draudimas",
+      entityType: "vartotojas",
+      entityId: clientId,
+      data: { neatsiėmimai: count, iki: until.toISOString() },
+    },
+    tx,
+  );
+  return notify(
+    {
+      recipientId: clientId,
+      type: "RESERVATION_BAN",
+      text: serverT()("notifications.text.reservationBan", {
+        count,
+        date: formatDate(until),
+        time: formatTime(until),
+      }),
+      link: "/rezervacijos",
+      emailRequired: true,
+    },
+    tx,
+  );
+}
+
 async function ownReservation(user: User, reservationId: number) {
   requireClient(user);
   const r = await prisma.reservation.findUnique({
@@ -194,6 +287,7 @@ const FILTER_STATUSES: Record<ReservationFilter, ReservationStatus[] | undefined
 export async function listClientReservations(user: User, filter: ReservationFilter = "visos", now = new Date()) {
   requireClient(user);
   await expireReservations(now);
+  await markNoShows(now);
   const statuses = FILTER_STATUSES[filter];
   return prisma.reservation.findMany({
     where: { clientId: user.id, ...(statuses ? { status: { in: statuses } } : {}) },

@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–5 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–6 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -77,6 +77,14 @@ npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 - `PAYMENT_PROVIDER=fake`: rodoma testinė kortelės forma, kortelė `4000 0000 0000 0002` atmetama, kitos – sėkmingos (maršrutas `/api/test/mokejimai` veikia tik šiame režime).
 - `PAYMENT_PROVIDER=stripe`: Stripe Payment Element (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Vietoje webhook persiunčiamas `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
 - „Mano rezervacijos“ `/rezervacijos`: kodas, atšaukimas iki atsiėmimo pradžios (visa suma grąžinama). Restoranui atšaukus pasiūlymą apmokėtos rezervacijos atšaukiamos ir pinigai grąžinami, klientai informuojami.
+
+## Atsiėmimas, suvestinė ir išmokos
+
+- „Kodo patikrinimas“ `/restoranas/atsiemimas`: darbuotojas įveda kliento kodą (didžiosios/mažosios raidės ir tarpai nesvarbu), mato klientą, telefoną, patiekalą, kiekį ir sumą, spaudžia „Patvirtinti išdavimą“. Šalia – šiandienos rezervacijos. Svetimo restorano, atšauktas, panaudotas ar pasibaigusio laiko kodas – klaida.
+- Pasibaigus atsiėmimo laikui neatsiimta rezervacija tampa „Neatsiimta“, pinigai negrąžinami. Klientui per 30 d. neatsiėmus 3 kartus – 7 d. draudimas rezervuoti (pranešimas ir laiškas).
+- Išmoka restoranui (Stripe Transfer į susietą sąskaitą) vykdoma iškart po išdavimo arba neatsiėmimo: `komisinis = suma × COMMISSION_PERCENT / 100` (apvalinama iki cento, numatyta 10 %), restoranui – likusi suma. Nepavykusi išmoka kartojama vėliau.
+- „Dienos suvestinė“ `/restoranas/suvestine?data=2026-11-21`: parduotos, atsiimtos, neatsiimtos ir atšauktos porcijos, pajamos (įvykdytų ir neatsiimtų rezervacijų suma), pasiūlymų ir rezervacijų lentelės.
+- Kol laiko užduotys neįdiegtos (7 etapas), neatsiėmimai ir išmokos tikrinami atidarant šiuos langus, „Mano rezervacijas“ ir rezervuojant.
 
 ## Testai ir kokybė
 

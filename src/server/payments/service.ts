@@ -8,6 +8,7 @@ import { audit, auditError } from "@/server/admin/audit";
 import { deliverEmails, notify, notifyAdmins } from "@/server/notifications/service";
 import { failPendingReservation } from "@/server/reservations/internal";
 import { generatePickupCode } from "@/server/reservations/pickup-code";
+import { calculateCommission } from "./commission";
 import { getPaymentProvider, type PaymentEvent } from "./provider";
 
 type Tx = Prisma.TransactionClient;
@@ -248,4 +249,83 @@ async function onSucceeded(tx: Tx, payment: PaymentWithReservation, now: Date, a
     );
     after.refundPaymentIds.push(payment.id);
   }
+}
+
+// ---------- R28 išmokos ----------
+
+/** Rezervacijų būsenos, po kurių restoranui išmokama (R28). */
+const PAYOUT_RESERVATION_STATUSES = ["COMPLETED", "NO_SHOW"] as const;
+
+/**
+ * Išmoka restoranui už įvykdytą arba neatsiimtą rezervaciją (R28): komisinis, Stripe Transfer į
+ * `payoutAccountId`, `payoutStatus = PAID`. Kartotinis kvietimas nieko nedaro; nepavykus išmoka lieka
+ * `NOT_PAID` ir bus pakartota (7 etape – laiko užduotis). Transfer idempotentiškas pagal mokėjimo ID.
+ */
+export async function processPayout(paymentId: number, now = new Date()): Promise<boolean> {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: { reservation: { include: { offer: { include: { restaurant: true } } } } },
+  });
+  if (
+    !payment ||
+    payment.status !== "SUCCEEDED" ||
+    payment.payoutStatus !== "NOT_PAID" ||
+    !(PAYOUT_RESERVATION_STATUSES as readonly string[]).includes(payment.reservation.status)
+  ) {
+    return false;
+  }
+  const restaurant = payment.reservation.offer.restaurant;
+  const { commission, restaurantAmount } = calculateCommission(payment.amount, getConfig().COMMISSION_PERCENT);
+  try {
+    if (!restaurant.payoutAccountId) throw new Error(`Restoranas ${restaurant.id} neturi išmokų sąskaitos`);
+    const transfer = await getPaymentProvider().transfer({
+      amount: Number(restaurantAmount),
+      currency: payment.currency,
+      destination: restaurant.payoutAccountId,
+      paymentIntentId: payment.providerOperationId,
+      idempotencyKey: `ismoka-${payment.id}`,
+    });
+    return await prisma.$transaction(async (tx) => {
+      const r = await tx.payment.updateMany({
+        where: { id: payment.id, payoutStatus: "NOT_PAID" },
+        data: { payoutStatus: "PAID", paidOutAt: now, commission, restaurantAmount },
+      });
+      if (r.count === 0) return false;
+      await audit(
+        {
+          action: "išmoka_atlikta",
+          entityType: "mokėjimas",
+          entityId: payment.id,
+          data: {
+            transferId: transfer.id,
+            restoranas: restaurant.id,
+            komisinis: commission.toString(),
+            suma: restaurantAmount.toString(),
+          },
+        },
+        tx,
+      );
+      return true;
+    });
+  } catch (e) {
+    await auditError(`išmoka_${payment.id}`, e);
+    return false;
+  }
+}
+
+/** Visos laukiančios išmokos (R34 4 žingsnis; kviečiama ir po neatsiėmimų žymėjimo). */
+export async function processPendingPayouts(now = new Date()): Promise<number> {
+  const pending = await prisma.payment.findMany({
+    where: {
+      status: "SUCCEEDED",
+      payoutStatus: "NOT_PAID",
+      reservation: { status: { in: [...PAYOUT_RESERVATION_STATUSES] } },
+    },
+    select: { id: true },
+    orderBy: { id: "asc" },
+    take: 200,
+  });
+  let count = 0;
+  for (const p of pending) if (await processPayout(p.id, now)) count++;
+  return count;
 }
