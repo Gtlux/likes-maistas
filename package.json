@@ -20,7 +20,8 @@
     "db:seed:demo": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "postinstall": "prisma generate",
     "postbuild": "node scripts/copy-standalone-assets.mjs",
-    "create-admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts"
+    "create-admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",

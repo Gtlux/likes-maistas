@@ -2,7 +2,9 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–8 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos; pranešimai ir laiko užduotys; administratorius). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti visi plano etapai (1–11). Internete sistema diegiama nemokamuose planuose (Render, Supabase, Stripe testavimo režimas, Resend, cron-job.org) pagal [`docs/diegimas.md`](docs/diegimas.md).
+
+**Pagrindinės funkcijos:** klientai ieško pasiūlymų sąraše ir žemėlapyje, rezervuoja, apmoka Stripe, gauna atsiėmimo kodą ir pranešimus; restoranai skelbia pasiūlymus, tikrina kodus, mato dienos suvestinę ir gauna išmokas (atėmus komisinį); administratorius tvirtina restoranus, šalina pasiūlymus ir blokuoja paskyras. Programą galima įsidiegti telefone (PWA).
 
 ## Technologijos
 
@@ -144,4 +146,10 @@ Testavimo scenarijai (TS01–TS49 su panaudos atvejais, žingsniais ir testų fa
 
 ## Diegimas
 
-Bus aprašytas `docs/diegimas.md` (11 etapas).
+Žingsnis po žingsnio – [`docs/diegimas.md`](docs/diegimas.md): Supabase (DB ir nuotraukos), Stripe (testavimo režimas, Connect), Resend, Render (Docker, Frankfurtas), cron-job.org, atsarginės kopijos ir patikra.
+
+- **CI** (`.github/workflows/ci.yml`): lint, tipai, Vitest, Playwright, Docker atvaizdas – kiekvienam `main` pakeitimui ir PR.
+- **Diegimas** (`.github/workflows/deploy.yml`): po žalio CI `main` šakoje iškviečia Render Deploy Hook (paslaptis `RENDER_DEPLOY_HOOK`).
+- **Atsarginė kopija** (`.github/workflows/backup.yml`): kasdien `pg_dump`, artefaktas saugomas 30 dienų, tik privačioje saugykloje (paslaptis `BACKUP_DATABASE_URL`).
+- **Dūmų patikra** po diegimo: `npm run smoke -- https://<programa>.onrender.com` (duomenų nekeičia; su `CRON_SECRET=...` tikrina ir laiko užduotį).
+- Migracijos pritaikomos automatiškai paleidžiant konteinerį (`prisma migrate deploy`).

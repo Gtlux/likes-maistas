@@ -59,3 +59,26 @@ Plano 7 skyriaus scenarijai TS01–TS44, išplėsti panaudos atvejais (D2 PA1–
 | TS47 | DG7, TR2            | –                                               | Įkelti konfigūraciją be privalomų kintamųjų, su tuščiais                                               | Aiški klaida; tušti laikomi nenurodytais                                                | U       | `config.test.ts`                                                                      |
 | TS48 | KR3                 | –                                               | Formatuoti datas, laiką, kainas žiemą ir vasarą                                                        | `2026-11-08`, `18:30`, `3,50 €`, Vilniaus laikas                                        | U       | `format.test.ts`                                                                      |
 | TS49 | D3 ER               | Migruota DB                                     | Tikrinti lentelių, stulpelių ir enum pavadinimus                                                       | Lietuviški pavadinimai pagal D3                                                         | I       | `schema.test.ts`                                                                      |
+
+## Dūmų scenarijai internete
+
+Trumpa patikra po kiekvieno diegimo (`docs/diegimas.md` 12 skyrius). D01–D08 automatizuoti skriptu `npm run smoke -- <adresas>` (`scripts/smoke.mjs`, duomenų nekeičia), D09–D16 – rankiniai, atliekami po pirmo diegimo ir po didesnių pakeitimų.
+
+| ID  | Susiję           | Žingsniai                                                                        | Laukiamas rezultatas                                              | Tipas    |
+| --- | ---------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------- |
+| D01 | DG2, TR5         | `GET /api/health`                                                                | 200, `{"status":"ok"}` – programa ir DB pasiekiamos               | Skriptas |
+| D02 | KR1              | `GET /`                                                                          | 200, `<html lang="lt">`, nuoroda į manifestą                      | Skriptas |
+| D03 | TS42             | `GET /manifest.webmanifest`, `/sw.js`, `/offline`, piktograma                    | Visi 200, `display: standalone`, ≥ 3 piktogramos                  | Skriptas |
+| D04 | DG6              | Adresas `https://`, `http://` užklausa                                           | HTTPS; HTTP peradresuojamas                                       | Skriptas |
+| D05 | TS39, SR3        | `GET /rezervacijos`, `/restoranas/atsiemimas`, `/admin/restoranai` be sesijos    | Nukreipiama į `/prisijungti`                                      | Skriptas |
+| D06 | TS41, R34        | `POST /api/cron/tick` be rakto                                                   | 401                                                               | Skriptas |
+| D07 | TS23             | `POST /api/webhooks/stripe` be parašo                                            | 400                                                               | Skriptas |
+| D08 | R34              | `POST /api/cron/tick` su `CRON_SECRET`                                           | 200 (jei raktas nurodytas)                                        | Skriptas |
+| D09 | TS01, TS08, TS09 | Restorano registracija, el. pašto patvirtinimas, administratoriaus patvirtinimas | Laiškai ateina (Resend), restoranas APPROVED                      | Rankinis |
+| D10 | TS12             | Restoranu susieti Stripe testinę paskyrą                                         | Express registracija atsidaro, grįžus sąskaita susieta            | Rankinis |
+| D11 | TS13             | Paskelbti pasiūlymą su nuotrauka                                                 | Pasiūlymas paieškoje ir žemėlapyje, nuotrauka iš Supabase Storage | Rankinis |
+| D12 | TS17, TS44       | Klientu rezervuoti ir apmokėti `4242 4242 4242 4242`                             | PAID, kodas, laiškas; Stripe webhook 200                          | Rankinis |
+| D13 | TS28             | Restoranu patikrinti kodą ir patvirtinti išdavimą; palaukti 1 min.               | COMPLETED; Stripe Connect paskyroje išmoka                        | Rankinis |
+| D14 | TS42             | Telefone įdiegti PWA, išjungti internetą, atidaryti „Mano rezervacijos“          | Programėlė įdiegta, rodomas atsiėmimo kodas                       | Rankinis |
+| D15 | R34              | cron-job.org užduoties istorija                                                  | Kas minutę 200                                                    | Rankinis |
+| D16 | PT2              | **Actions → Atsarginė DB kopija → „Run workflow“**                               | Artefaktas `db-kopija-<nr>`                                       | Rankinis |

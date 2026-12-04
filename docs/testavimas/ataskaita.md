@@ -65,6 +65,15 @@ Nepadengta daugiausia tikrų išorinių paslaugų realizacijos, kurių automatin
 | ---- | ---- | ---------- | ------------------------------------------------------------------------------------------------------------ |
 | TS44 | –    | Neatliktas | Reikia Stripe testavimo raktų ir `stripe listen`; žingsniai – `stripe-rankinis.md`. Atliekamas diegimo etape |
 
+## Dūmų patikra (11 etapas)
+
+| Aplinka                                                      | Data       | D01–D08 (`npm run smoke`)                   | D09–D16 (rankiniai) |
+| ------------------------------------------------------------ | ---------- | ------------------------------------------- | ------------------- |
+| Vietinis gamybinis surinkimas (`npm run build && npm start`) | 2026-12-04 | ✓ 8 iš 8 (D04 praleista – vietinis adresas) | –                   |
+| Internetas (Render)                                          | –          | Neatlikta                                   | Neatlikta           |
+
+Internetinė patikra atliekama įdiegus sistemą pagal `docs/diegimas.md` (reikia Supabase, Stripe, Resend, Render ir cron-job.org paskyrų); rezultatą įrašykite į šią lentelę.
+
 ## Pastabos
 
 - Integraciniai testai vykdomi nuosekliai (viena testinė DB), E2E – lygiagrečiai, kiekvienas testas kuria savo duomenis atskiroje vietoje (`uniqueLocation`).

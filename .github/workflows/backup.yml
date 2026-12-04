@@ -1,0 +1,38 @@
+# Kasdienė DB atsarginė kopija (PT2): Supabase Free kopijų nesaugo.
+# Kopija saugoma kaip GitHub Actions artefaktas 30 dienų. Joje yra asmens duomenų, todėl darbas
+# vykdomas tik privačioje saugykloje.
+name: Atsarginė DB kopija
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # kasdien 01:17 UTC (03:17 / 04:17 Vilniaus laiku)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pg_dump
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ]; then
+            echo "::error::Paslaptis BACKUP_DATABASE_URL nenustatyta (Supabase „Session pooler“, žr. docs/diegimas.md)"
+            exit 1
+          fi
+          # Tik `public` schema: programos lentelės ir Prisma migracijų istorija (be Supabase vidinių schemų)
+          docker run --rm -e PGURL="$BACKUP_DATABASE_URL" postgres:17 \
+            sh -c 'pg_dump --format=custom --schema=public --no-owner --no-privileges "$PGURL"' > likes-maistas.dump
+          test -s likes-maistas.dump
+          ls -lh likes-maistas.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-kopija-${{ github.run_number }}
+          path: likes-maistas.dump
+          retention-days: 30
+          if-no-files-found: error

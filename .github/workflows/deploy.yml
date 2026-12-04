@@ -1,0 +1,34 @@
+# Diegimas į Render (DG4): tik po sėkmingo CI `main` šakoje.
+# Render automatinis diegimas išjungiamas (Settings → Auto-Deploy: No), o šis darbas kviečia Deploy Hook.
+name: Diegimas
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: diegimas
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Tik į `main` įkeltas kodas (ne PR) ir tik žalias CI
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::Paslaptis RENDER_DEPLOY_HOOK nenustatyta – diegimas praleistas (žr. docs/diegimas.md)"
+            exit 0
+          fi
+          curl -fsS --retry 3 -X POST "$RENDER_DEPLOY_HOOK" > /dev/null
+          echo "Diegimas pradėtas: $COMMIT"
