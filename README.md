@@ -1,0 +1,73 @@
+# Likusio maisto pardavimo platforma
+
+Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
+
+**Būsena:** atliktas 1 etapas (projekto pagrindas). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+
+## Technologijos
+
+TypeScript, Node.js 22, Next.js 15 (App Router), Tailwind CSS, shadcn/ui, next-intl, PostgreSQL 16, Prisma, Zod, Vitest, Playwright, Docker Compose, GitHub Actions.
+
+## Paleidimas vietoje
+
+Reikia: Node.js 22 ir Docker (arba vietinio PostgreSQL 16).
+
+```bash
+cp .env.example .env          # numatytai PAYMENT_PROVIDER=fake, EMAIL_PROVIDER=fake, GEOCODER=fake
+docker compose up --build     # programa http://localhost:3000 ir PostgreSQL
+```
+
+Be Docker programai (DB per Docker):
+
+```bash
+docker compose up db -d
+npm install
+npx prisma migrate dev
+npm run db:seed
+npm run dev
+```
+
+Demonstracinės paskyros (slaptažodis `Demo12345`): `admin@demo.lt` (administratorius), `kepykla@demo.lt`, `kavine@demo.lt`, `restoranas@demo.lt` (restoranai), `jonas@demo.lt`, `ona@demo.lt` (klientai). `npm run db:seed -- --reset` išvalo DB ir įkelia duomenis iš naujo.
+
+## Aplinkos kintamieji
+
+Visi kintamieji su paaiškinimais – `.env.example`. Jie tikrinami `src/lib/config.ts` (Zod). Svarbiausi:
+
+| Kintamasis                                                        | Paskirtis                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------- |
+| `DATABASE_URL`, `DIRECT_URL`                                      | PostgreSQL ryšys (programai ir migracijoms)               |
+| `TEST_DATABASE_URL`                                               | Atskira DB integraciniams testams                         |
+| `AUTH_SECRET`, `CRON_SECRET`                                      | Sesijų ir laiko užduočių slapti raktai                    |
+| `COMMISSION_PERCENT`                                              | Platformos komisinis, numatytai 10                        |
+| `PAYMENT_PROVIDER`, `EMAIL_PROVIDER`, `GEOCODER`, `IMAGE_STORAGE` | Išorinių paslaugų realizacija (`fake`/`local` arba tikra) |
+| `APP_COUNTRY`, `APP_CURRENCY`, `APP_TIMEZONE`, `APP_LOCALE`       | Šalis, valiuta, laiko juosta, kalba                       |
+
+## Testai ir kokybė
+
+```bash
+npm run lint
+npm run typecheck
+npm test                      # Vitest: unit ir integraciniai (naudoja TEST_DATABASE_URL)
+npm run build && CI=1 npm run test:e2e   # Playwright (kompiuterio ir 360 px projektai)
+```
+
+Integraciniams testams sukurkite testinę DB ir pritaikykite migracijas:
+
+```bash
+DATABASE_URL=postgresql://likes:likes@localhost:5432/likes_maistas_test DIRECT_URL=postgresql://likes:likes@localhost:5432/likes_maistas_test npx prisma migrate deploy
+```
+
+Docker Compose testinę DB `likes_maistas_test` sukuria automatiškai (`docker/init-test-db.sql`). Pirmą kartą Playwright naršyklę įdiekite `npx playwright install chromium`.
+
+## Struktūra
+
+- `prisma/schema.prisma` – duomenų modelis; DB lentelės, stulpeliai ir enum reikšmės lietuviški (D3 ER).
+- `src/app/(klientas)/` – kliento langai su viršutiniu meniu; `src/app/restoranas/`, `src/app/admin/` – su šoniniu meniu.
+- `src/server/<modulis>/` – verslo logika; `src/lib/` – konfigūracija, DB, formatai.
+- `src/messages/lt.json` – visi sąsajos tekstai.
+- `tests/` – Vitest, `e2e/` – Playwright.
+- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`).
+
+## Diegimas
+
+Bus aprašytas `docs/diegimas.md` (11 etapas).

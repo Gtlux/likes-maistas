@@ -1,0 +1,292 @@
+// Likusio maisto pardavimo platformos duomenų modelis (D3, 1 pav.).
+// Modeliai ir laukai kode – angliški, DB lentelės, stulpeliai ir enum reikšmės – lietuviškos.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enum tipai ----------
+
+enum UserRole {
+  CLIENT     @map("klientas")
+  RESTAURANT @map("restoranas")
+  ADMIN      @map("administratorius")
+
+  @@map("rolė")
+}
+
+enum UserStatus {
+  UNVERIFIED @map("nepatvirtinta")
+  ACTIVE     @map("aktyvi")
+  BLOCKED    @map("užblokuota")
+
+  @@map("vartotojo_būsena")
+}
+
+enum RestaurantType {
+  RESTAURANT @map("restoranas")
+  CAFE       @map("kavinė")
+  BAKERY     @map("kepykla")
+  SHOP       @map("parduotuvė")
+
+  @@map("įstaigos_tipas")
+}
+
+enum RestaurantStatus {
+  PENDING  @map("laukia_patvirtinimo")
+  APPROVED @map("patvirtintas")
+  REJECTED @map("atmestas")
+  INACTIVE @map("neaktyvus")
+
+  @@map("reg_būsena")
+}
+
+enum OfferStatus {
+  ACTIVE    @map("aktyvus")
+  SOLD_OUT  @map("išparduotas")
+  CLOSED    @map("uždarytas")
+  CANCELLED @map("atšauktas")
+  REMOVED   @map("pašalintas")
+
+  @@map("pasiūlymo_būsena")
+}
+
+enum ReservationStatus {
+  PENDING_PAYMENT @map("laukia_apmokėjimo")
+  PAID            @map("apmokėta")
+  COMPLETED       @map("įvykdyta")
+  CANCELLED       @map("atšaukta")
+  NO_SHOW         @map("neatsiimta")
+  FAILED          @map("nepavyko")
+
+  @@map("rezervacijos_būsena")
+}
+
+enum PaymentStatus {
+  PENDING       @map("laukiamas")
+  SUCCEEDED     @map("sėkmingas")
+  FAILED        @map("nepavykęs")
+  REFUNDING     @map("grąžinamas")
+  REFUND_FAILED @map("grąžinimo_klaida")
+  REFUNDED      @map("grąžintas")
+
+  @@map("mokėjimo_būsena")
+}
+
+enum PayoutStatus {
+  NOT_PAID @map("neišmokėta")
+  PAID     @map("išmokėta")
+
+  @@map("išmokos_būsena")
+}
+
+enum NotificationType {
+  NEW_OFFER                   @map("naujas_pasiūlymas")
+  RESERVATION_CONFIRMED       @map("rezervacija_patvirtinta")
+  PICKUP_REMINDER             @map("priminimas_atsiimti")
+  POST_REMINDER               @map("priminimas_paskelbti")
+  RESERVATION_CANCELLED       @map("rezervacija_atšaukta")
+  OFFER_CANCELLED             @map("pasiūlymas_atšauktas")
+  OFFER_REMOVED               @map("pasiūlymas_pašalintas")
+  REFUND_DONE                 @map("pinigai_grąžinti")
+  REFUND_FAILED               @map("grąžinimas_nepavyko")
+  RESERVATION_BAN             @map("rezervavimo_draudimas")
+  ACCOUNT_BLOCKED             @map("paskyra_užblokuota")
+  ACCOUNT_UNBLOCKED           @map("paskyra_atblokuota")
+  NEW_RESTAURANT_REGISTRATION @map("nauja_restorano_registracija")
+  REGISTRATION_APPROVED       @map("registracija_patvirtinta")
+  REGISTRATION_REJECTED       @map("registracija_atmesta")
+  RESTAURANT_DEACTIVATED      @map("restoranas_deaktyvuotas")
+
+  @@map("pranešimo_tipas")
+}
+
+enum TokenPurpose {
+  VERIFY_EMAIL   @map("el_pašto_patvirtinimas")
+  RESET_PASSWORD @map("slaptažodžio_atkūrimas")
+
+  @@map("žetono_paskirtis")
+}
+
+// ---------- Lentelės ----------
+
+model User {
+  id                     Int           @id @default(autoincrement())
+  name                   String        @map("vardas")
+  email                  String        @unique @map("el_paštas")
+  phone                  String?       @map("telefonas")
+  passwordHash           String        @map("slaptažodžio_maiša")
+  role                   UserRole      @map("rolė")
+  status                 UserStatus    @default(UNVERIFIED) @map("būsena")
+  restaurantId           Int?          @unique @map("restorano_id")
+  reservationBannedUntil DateTime?     @map("rezervuoti_draudžiama_iki")
+  failedLogins           Int           @default(0) @map("nesėkmingi_prisijungimai")
+  lockedUntil            DateTime?     @map("užrakinta_iki")
+  token                  String?       @unique @map("žetonas")
+  tokenExpiresAt         DateTime?     @map("žetono_galiojimas")
+  tokenPurpose           TokenPurpose? @map("žetono_paskirtis")
+  lastLoginAt            DateTime?     @map("paskutinis_prisijungimas")
+  consentAt              DateTime      @map("sutikimo_data")
+  createdAt              DateTime      @default(now()) @map("sukurta")
+  updatedAt              DateTime      @updatedAt @map("atnaujinta")
+
+  restaurant           Restaurant?           @relation(fields: [restaurantId], references: [id])
+  reservations         Reservation[]
+  notifications        Notification[]
+  notificationSettings NotificationSettings?
+  auditLogs            AuditLog[]
+
+  @@map("vartotojas")
+}
+
+model Restaurant {
+  id              Int              @id @default(autoincrement())
+  name            String           @map("pavadinimas")
+  companyCode     String           @map("įmonės_kodas")
+  type            RestaurantType   @map("tipas")
+  address         String           @map("adresas")
+  lat             Decimal          @map("platuma") @db.Decimal(9, 6)
+  lng             Decimal          @map("ilguma") @db.Decimal(9, 6)
+  phone           String           @map("telefonas")
+  vmvtNumber      String           @map("vmvt_numeris")
+  description     String?          @map("aprašymas")
+  openingHours    String?          @map("darbo_laikas")
+  reminderTime    String?          @map("priminimo_laikas") // „HH:mm“, Europe/Vilnius
+  payoutAccountId String?          @map("išmokų_sąskaita") // Stripe Connect acct_...
+  status          RestaurantStatus @default(PENDING) @map("reg_būsena")
+  rejectionReason String?          @map("atmetimo_priežastis")
+  createdAt       DateTime         @default(now()) @map("sukurta")
+  updatedAt       DateTime         @updatedAt @map("atnaujinta")
+
+  account User?
+  offers  Offer[]
+
+  @@index([lat, lng])
+  @@map("restoranas")
+}
+
+model Offer {
+  id                Int         @id @default(autoincrement())
+  restaurantId      Int         @map("restorano_id")
+  title             String      @map("pavadinimas")
+  description       String      @map("aprašymas")
+  photoUrl          String?     @map("nuotraukos_url")
+  allergens         String      @map("alergenai")
+  quantity          Int         @map("kiekis")
+  remainingQuantity Int         @map("likęs_kiekis")
+  originalPrice     Decimal     @map("pradinė_kaina") @db.Decimal(8, 2)
+  discountPrice     Decimal     @map("nuolaidos_kaina") @db.Decimal(8, 2)
+  pickupStart       DateTime    @map("atsiėmimo_pradžia")
+  pickupEnd         DateTime    @map("atsiėmimo_pabaiga")
+  status            OfferStatus @default(ACTIVE) @map("būsena")
+  statusChangedAt   DateTime?   @map("būsenos_laikas")
+  reason            String?     @map("priežastis")
+  createdAt         DateTime    @default(now()) @map("sukurta")
+  updatedAt         DateTime    @updatedAt @map("atnaujinta")
+
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id])
+  reservations Reservation[]
+
+  @@index([status, pickupEnd])
+  @@index([restaurantId])
+  @@map("pasiūlymas")
+}
+
+model Reservation {
+  id          Int               @id @default(autoincrement())
+  clientId    Int               @map("kliento_id")
+  offerId     Int               @map("pasiūlymo_id")
+  quantity    Int               @map("kiekis")
+  amount      Decimal           @map("suma") @db.Decimal(8, 2)
+  status      ReservationStatus @default(PENDING_PAYMENT) @map("būsena")
+  pickupCode  String?           @map("atsiėmimo_kodas") @db.VarChar(6)
+  expiresAt   DateTime          @map("galioja_iki")
+  paidAt      DateTime?         @map("apmokėjimo_laikas")
+  pickedUpAt  DateTime?         @map("atsiėmimo_laikas")
+  cancelledAt DateTime?         @map("atšaukimo_laikas")
+  createdAt   DateTime          @default(now()) @map("sukurta")
+
+  client  User     @relation(fields: [clientId], references: [id])
+  offer   Offer    @relation(fields: [offerId], references: [id])
+  payment Payment?
+
+  @@index([clientId])
+  @@index([offerId])
+  @@index([status, expiresAt])
+  @@map("rezervacija")
+}
+
+model Payment {
+  id                  Int           @id @default(autoincrement())
+  reservationId       Int           @unique @map("rezervacijos_id")
+  amount              Decimal       @map("suma") @db.Decimal(8, 2)
+  currency            String        @default("EUR") @map("valiuta")
+  providerOperationId String        @unique @map("teikėjo_operacijos_id")
+  status              PaymentStatus @default(PENDING) @map("būsena")
+  reason              String?       @map("priežastis")
+  commission          Decimal       @default(0) @map("komisinis") @db.Decimal(8, 2)
+  restaurantAmount    Decimal       @default(0) @map("restorano_suma") @db.Decimal(8, 2)
+  payoutStatus        PayoutStatus  @default(NOT_PAID) @map("išmokos_būsena")
+  paidOutAt           DateTime?     @map("išmokėjimo_laikas")
+  refundId            String?       @unique @map("grąžinimo_id")
+  refundedAt          DateTime?     @map("grąžinimo_laikas")
+  refundAttempts      Int           @default(0) @map("grąžinimo_bandymai")
+  createdAt           DateTime      @default(now()) @map("sukurta")
+
+  reservation Reservation @relation(fields: [reservationId], references: [id])
+
+  @@index([status])
+  @@map("mokėjimas")
+}
+
+model Notification {
+  id            Int              @id @default(autoincrement())
+  recipientId   Int              @map("gavėjo_id")
+  type          NotificationType @map("tipas")
+  text          String           @map("tekstas")
+  emailSent     Boolean          @default(false) @map("išsiųstas_el_paštu")
+  read          Boolean          @default(false) @map("perskaitytas")
+  emailRequired Boolean          @default(false) @map("el_laiškas_privalomas")
+  link          String?          @map("nuoroda")
+  createdAt     DateTime         @default(now()) @map("sukurta")
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, read])
+  @@index([emailRequired, emailSent])
+  @@map("pranešimas")
+}
+
+model NotificationSettings {
+  userId       Int      @id @map("vartotojo_id")
+  lat          Decimal? @map("platuma") @db.Decimal(9, 6)
+  lng          Decimal? @map("ilguma") @db.Decimal(9, 6)
+  radiusKm     Int      @default(3) @map("spindulys_km")
+  emailConsent Boolean  @default(false) @map("el_pašto_sutikimas")
+  updatedAt    DateTime @updatedAt @map("atnaujinta")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("pranešimų_nustatymai")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?     @map("vartotojo_id")
+  action     String   @map("veiksmas")
+  entityType String   @map("objekto_tipas")
+  entityId   String   @map("objekto_id")
+  data       Json?    @map("duomenys")
+  createdAt  DateTime @default(now()) @map("laikas")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@map("veiksmų_žurnalas")
+}

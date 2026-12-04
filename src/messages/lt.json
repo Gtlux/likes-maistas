@@ -1,0 +1,80 @@
+{
+  "app": {
+    "name": "Likusio maisto platforma",
+    "description": "Restoranų, kavinių ir kepyklų likęs maistas su nuolaida."
+  },
+  "nav": {
+    "offers": "Pasiūlymai",
+    "myReservations": "Mano rezervacijos",
+    "notifications": "Pranešimai",
+    "account": "Paskyra",
+    "login": "Prisijungti",
+    "register": "Registruotis",
+    "mainMenu": "Pagrindinis meniu",
+    "sideMenu": "Šoninis meniu",
+    "restaurant": {
+      "offers": "Pasiūlymai",
+      "pickup": "Kodo patikrinimas",
+      "summary": "Dienos suvestinė",
+      "details": "Restorano duomenys",
+      "notifications": "Pranešimai",
+      "account": "Paskyra"
+    },
+    "admin": {
+      "restaurants": "Restoranų registracijos",
+      "offers": "Pasiūlymai",
+      "users": "Vartotojai",
+      "notifications": "Pranešimai",
+      "account": "Paskyra"
+    }
+  },
+  "home": {
+    "title": "Pasiūlymai netoliese",
+    "placeholder": "Pasiūlymų paieška bus įgyvendinta 4 etape."
+  },
+  "restaurant": {
+    "offersTitle": "Mano pasiūlymai",
+    "placeholder": "Restorano langai bus įgyvendinti 3–6 etapuose."
+  },
+  "admin": {
+    "title": "Administravimas",
+    "placeholder": "Administratoriaus langai bus įgyvendinti 3 ir 8 etapuose."
+  },
+  "footer": {
+    "terms": "Naudojimosi taisyklės",
+    "privacy": "Privatumo politika",
+    "osm": "Žemėlapio duomenys © OpenStreetMap autoriai"
+  },
+  "status": {
+    "offer": {
+      "ACTIVE": "Aktyvus",
+      "SOLD_OUT": "Išparduotas",
+      "CLOSED": "Uždarytas",
+      "CANCELLED": "Atšauktas",
+      "REMOVED": "Pašalintas"
+    },
+    "reservation": {
+      "PENDING_PAYMENT": "Laukia apmokėjimo",
+      "PAID": "Apmokėta",
+      "COMPLETED": "Įvykdyta",
+      "CANCELLED": "Atšaukta",
+      "NO_SHOW": "Neatsiimta",
+      "FAILED": "Nepavyko"
+    },
+    "restaurant": {
+      "PENDING": "Laukia patvirtinimo",
+      "APPROVED": "Patvirtintas",
+      "REJECTED": "Atmestas",
+      "INACTIVE": "Neaktyvus"
+    },
+    "user": {
+      "UNVERIFIED": "Nepatvirtinta",
+      "ACTIVE": "Aktyvi",
+      "BLOCKED": "Užblokuota"
+    }
+  },
+  "errors": {
+    "notFound": "Puslapis nerastas.",
+    "backHome": "Grįžti į pradžią"
+  }
+}

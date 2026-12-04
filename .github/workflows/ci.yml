@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: likes
+          POSTGRES_PASSWORD: likes
+          POSTGRES_DB: likes_maistas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U likes" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://likes:likes@localhost:5432/likes_maistas
+      DIRECT_URL: postgresql://likes:likes@localhost:5432/likes_maistas
+      TEST_DATABASE_URL: postgresql://likes:likes@localhost:5432/likes_maistas_test
+      AUTH_SECRET: ci-auth-secret-ci-auth-secret-1234
+      CRON_SECRET: ci-cron-secret
+      APP_URL: http://localhost:3100
+      PAYMENT_PROVIDER: fake
+      EMAIL_PROVIDER: fake
+      GEOCODER: fake
+      IMAGE_STORAGE: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Duomenų bazės paruošimas
+        run: |
+          PGPASSWORD=likes psql -h localhost -U likes -d likes_maistas -c "CREATE DATABASE likes_maistas_test"
+          npx prisma migrate deploy
+          DATABASE_URL=$TEST_DATABASE_URL DIRECT_URL=$TEST_DATABASE_URL npx prisma migrate deploy
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker atvaizdo surinkimas (DG5)
+        run: docker build -t likes-maistas:ci .
