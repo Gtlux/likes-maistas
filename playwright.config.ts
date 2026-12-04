@@ -1,4 +1,9 @@
+import { existsSync } from "node:fs";
+import { loadEnvFile } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
+
+// Testai ir serveris naudoja tą pačią DB (netikri laiškai skaitomi iš `bandomieji_laiškai`).
+if (existsSync(".env")) loadEnvFile(".env");
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
@@ -27,12 +32,15 @@ export default defineConfig({
   ],
   webServer: {
     // CI naudoja sukompiliuotą programą, vietoje – kūrimo serverį.
-    command: process.env.CI ? "npm run start" : `npm run dev -- -p ${PORT}`,
+    command: process.env.CI ? "node --env-file-if-exists=.env .next/standalone/server.js" : `npm run dev -- -p ${PORT}`,
     url: `${baseURL}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     env: {
       PORT: String(PORT),
+      APP_URL: baseURL,
+      // E2E testai daug kartų jungiasi iš to paties IP – ribotuvą tikrina integraciniai testai.
+      RATE_LIMIT_ENABLED: "false",
       PAYMENT_PROVIDER: "fake",
       EMAIL_PROVIDER: "fake",
       GEOCODER: "fake",

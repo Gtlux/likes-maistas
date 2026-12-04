@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atliktas 1 etapas (projekto pagrindas). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–2 etapai (projekto pagrindas; paskyros ir autentifikacija). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -41,6 +41,16 @@ Visi kintamieji su paaiškinimais – `.env.example`. Jie tikrinami `src/lib/con
 | `COMMISSION_PERCENT`                                              | Platformos komisinis, numatytai 10                        |
 | `PAYMENT_PROVIDER`, `EMAIL_PROVIDER`, `GEOCODER`, `IMAGE_STORAGE` | Išorinių paslaugų realizacija (`fake`/`local` arba tikra) |
 | `APP_COUNTRY`, `APP_CURRENCY`, `APP_TIMEZONE`, `APP_LOCALE`       | Šalis, valiuta, laiko juosta, kalba                       |
+
+## Paskyros
+
+- Klientas registruojasi `/registracija`, patvirtina el. paštą nuoroda iš laiško, prisijungia `/prisijungti`.
+- Su `EMAIL_PROVIDER=fake` laiškai įrašomi į DB lentelę `bandomieji_laiškai` ir išvedami į serverio konsolę – patvirtinimo ar atkūrimo nuorodą galima nukopijuoti iš ten.
+- Administratorius per sistemą neregistruojamas:
+
+```bash
+npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
+```
 
 ## Testai ir kokybė
 

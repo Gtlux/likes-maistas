@@ -1,18 +1,29 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { UserIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { roleHome } from "@/lib/route-access";
+import { getCurrentUser } from "@/server/users/session";
+import { LogoutButton } from "./logout-button";
 import { NavLink } from "./nav-link";
 
-/** Kliento viršutinis meniu (IR1, maketas wfk2). */
+/** Kliento viršutinis meniu (IR1, maketai wfk1, wfk2). Svečiui – tik „Pasiūlymai“. */
 export async function ClientHeader() {
   const t = await getTranslations();
-  const items = [
-    { href: "/", label: t("nav.offers") },
-    { href: "/rezervacijos", label: t("nav.myReservations") },
-    { href: "/pranesimai", label: t("nav.notifications") },
-    { href: "/paskyra", label: t("nav.account") },
-  ];
+  const user = await getCurrentUser();
+  const items =
+    user?.role === "CLIENT"
+      ? [
+          { href: "/", label: t("nav.offers") },
+          { href: "/rezervacijos", label: t("nav.myReservations") },
+          { href: "/pranesimai", label: t("nav.notifications") },
+          { href: "/paskyra", label: t("nav.account") },
+        ]
+      : [
+          { href: "/", label: t("nav.offers") },
+          ...(user ? [{ href: roleHome(user.role), label: t("nav.myPanel") }] : []),
+        ];
   return (
     <header className="bg-muted/40 border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
@@ -26,10 +37,25 @@ export async function ClientHeader() {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto">
-          <Button asChild size="sm">
-            <Link href="/prisijungti">{t("nav.login")}</Link>
-          </Button>
+        <div className="ml-auto flex items-center gap-2">
+          {user ? (
+            <>
+              <span className="text-muted-foreground flex max-w-40 items-center gap-1 truncate text-sm">
+                <UserIcon className="size-4 shrink-0" />
+                <span className="truncate">{user.name}</span>
+              </span>
+              <LogoutButton />
+            </>
+          ) : (
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/prisijungti">{t("nav.login")}</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/registracija">{t("nav.register")}</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

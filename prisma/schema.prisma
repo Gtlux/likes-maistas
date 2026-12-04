@@ -290,3 +290,27 @@ model AuditLog {
   @@index([entityType, entityId])
   @@map("veiksmų_žurnalas")
 }
+
+// ---------- Pagalbinės techninės lentelės (D3 ER jų nėra) ----------
+
+/// Užklausų dažnio ribojimas (R36, SR5). Būsena laikoma DB, ne atmintyje (TR4).
+model RateLimit {
+  key         String   @id @map("raktas")
+  count       Int      @default(0) @map("kiekis")
+  windowStart DateTime @default(now()) @map("lango_pradžia")
+
+  @@map("užklausų_ribojimas")
+}
+
+/// Netikros el. pašto paslaugos (EMAIL_PROVIDER=fake) „išsiųsti“ laiškai – kūrimui ir testams.
+model TestEmail {
+  id        Int      @id @default(autoincrement())
+  to        String   @map("gavėjas")
+  subject   String   @map("tema")
+  text      String   @map("tekstas")
+  html      String   @map("html")
+  createdAt DateTime @default(now()) @map("sukurta")
+
+  @@index([to])
+  @@map("bandomieji_laiškai")
+}

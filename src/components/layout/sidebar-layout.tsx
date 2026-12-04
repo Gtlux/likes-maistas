@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { LogoutButton } from "./logout-button";
 import { NavLink } from "./nav-link";
 
 type Item = { href: string; label: string };
@@ -18,11 +19,14 @@ export async function SidebarLayout({
   const t = await getTranslations();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-muted/40 flex items-center justify-between gap-4 border-b px-4 py-3">
+      <header className="bg-muted/40 flex items-center justify-between gap-2 border-b px-4 py-2">
         <Link href="/" className="font-semibold">
           {t("app.name")}
         </Link>
-        <span className="text-muted-foreground truncate text-sm">{title}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-muted-foreground truncate text-sm">{title}</span>
+          <LogoutButton />
+        </div>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
         <nav

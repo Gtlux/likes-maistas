@@ -26,7 +26,9 @@
       "users": "Vartotojai",
       "notifications": "Pranešimai",
       "account": "Paskyra"
-    }
+    },
+    "logout": "Atsijungti",
+    "myPanel": "Mano valdymas"
   },
   "home": {
     "title": "Pasiūlymai netoliese",
@@ -75,6 +77,130 @@
   },
   "errors": {
     "notFound": "Puslapis nerastas.",
-    "backHome": "Grįžti į pradžią"
+    "backHome": "Grįžti į pradžią",
+    "validation": "Patikrinkite pažymėtus laukus.",
+    "unexpected": "Įvyko klaida. Bandykite dar kartą vėliau.",
+    "rateLimited": "Per daug bandymų. Palaukite ir bandykite vėliau.",
+    "forbidden": "Šis veiksmas jums neleidžiamas.",
+    "tokenInvalid": "Nuoroda neteisinga arba jau panaudota.",
+    "tokenExpired": "Nuorodos galiojimas pasibaigė. Paprašykite naujos.",
+    "deleteHasPaidReservations": "Paskyros ištrinti negalima, kol turite apmokėtų ir dar neatsiimtų rezervacijų.",
+    "close": "Uždaryti"
+  },
+  "validation": {
+    "required": "Privalomas laukas.",
+    "tooLong": "Per ilga reikšmė.",
+    "email": "Neteisingas el. pašto adresas.",
+    "emailTaken": "Šis el. paštas jau užregistruotas.",
+    "nameMin": "Įveskite bent 2 simbolius.",
+    "phone": "Neteisingas telefono numeris, pvz. +370 612 34567.",
+    "passwordMin": "Slaptažodis turi būti ne trumpesnis nei 8 simboliai.",
+    "passwordMax": "Slaptažodis per ilgas (daugiausia 72 simboliai).",
+    "passwordMismatch": "Slaptažodžiai nesutampa.",
+    "consent": "Reikia sutikti su naudojimosi taisyklėmis ir privatumo politika.",
+    "currentPasswordRequired": "Norėdami pakeisti slaptažodį, įveskite dabartinį.",
+    "currentPasswordWrong": "Neteisingas slaptažodis."
+  },
+  "auth": {
+    "login": {
+      "title": "Prisijungimas",
+      "email": "El. paštas",
+      "emailPlaceholder": "vardas@pastas.lt",
+      "password": "Slaptažodis",
+      "submit": "Prisijungti",
+      "forgot": "Pamiršote slaptažodį?",
+      "noAccount": "Neturite paskyros?",
+      "registerClient": "Registruotis kaip klientas",
+      "registerRestaurant": "Registruoti restoraną",
+      "guest": "Arba peržiūrėkite pasiūlymus kaip svečias"
+    },
+    "register": {
+      "title": "Kliento registracija",
+      "name": "Vardas",
+      "email": "El. paštas",
+      "phone": "Telefono numeris",
+      "phonePlaceholder": "+370",
+      "password": "Slaptažodis",
+      "passwordPlaceholder": "min. 8 simboliai",
+      "passwordConfirm": "Pakartokite slaptažodį",
+      "consentPrefix": "Sutinku su",
+      "terms": "naudojimosi taisyklėmis",
+      "and": "ir",
+      "privacy": "privatumo politika",
+      "submit": "Registruotis",
+      "hint": "Į el. paštą bus išsiųsta patvirtinimo nuoroda.",
+      "restaurantQuestion": "Atstovaujate restoranui?",
+      "registerRestaurant": "Registruoti restoraną",
+      "doneTitle": "Patikrinkite el. paštą",
+      "doneText": "Išsiuntėme patvirtinimo nuorodą. Paspauskite ją per 24 val., tada galėsite prisijungti."
+    },
+    "verify": {
+      "title": "El. pašto patvirtinimas",
+      "verified": "El. paštas patvirtintas. Dabar galite prisijungti.",
+      "invalid": "Nuoroda neteisinga arba jau panaudota.",
+      "expired": "Nuorodos galiojimas pasibaigė. Įveskite el. paštą ir išsiųsime naują.",
+      "resend": "Siųsti naują nuorodą",
+      "goLogin": "Prisijungti"
+    },
+    "reset": {
+      "title": "Slaptažodžio atkūrimas",
+      "intro": "Įveskite paskyros el. paštą – atsiųsime nuorodą naujam slaptažodžiui nustatyti.",
+      "submit": "Siųsti nuorodą",
+      "newTitle": "Naujas slaptažodis",
+      "newPassword": "Naujas slaptažodis",
+      "confirm": "Pakartokite slaptažodį",
+      "save": "Išsaugoti slaptažodį",
+      "backLogin": "Grįžti į prisijungimą"
+    },
+    "errors": {
+      "invalid": "Neteisingas el. paštas arba slaptažodis.",
+      "locked": "Paskyra laikinai užrakinta po 5 nesėkmingų bandymų. Bandykite po 15 min.",
+      "unverified": "El. paštas dar nepatvirtintas. Paspauskite laiške gautą nuorodą.",
+      "blocked": "Paskyra užblokuota. Susisiekite su administratoriumi."
+    },
+    "resendVerification": "Siųsti patvirtinimo laišką dar kartą",
+    "verificationResent": "Jei paskyra nepatvirtinta, išsiuntėme naują nuorodą.",
+    "resetRequested": "Jei paskyra su šiuo el. paštu yra, išsiuntėme slaptažodžio atkūrimo nuorodą.",
+    "passwordResetDone": "Slaptažodis pakeistas. Dabar galite prisijungti."
+  },
+  "account": {
+    "title": "Paskyra",
+    "details": "Paskyros duomenys",
+    "name": "Vardas",
+    "profileName": "Profilio pavadinimas",
+    "email": "El. paštas",
+    "phone": "Telefono numeris",
+    "currentPassword": "Dabartinis slaptažodis",
+    "newPassword": "Naujas slaptažodis",
+    "newPasswordPlaceholder": "min. 8 simboliai",
+    "save": "Išsaugoti pakeitimus",
+    "saved": "Pakeitimai išsaugoti.",
+    "delete": {
+      "button": "Ištrinti paskyrą",
+      "hint": "Paskyrą galima ištrinti, jei nėra apmokėtų neatsiimtų rezervacijų. Prieš ištrinant reikia įvesti slaptažodį.",
+      "title": "Ištrinti paskyrą?",
+      "text": "Jūsų asmens duomenys bus nuasmeninti, o prisijungti nebegalėsite. Šio veiksmo atšaukti negalima.",
+      "password": "Slaptažodis",
+      "confirm": "Ištrinti",
+      "cancel": "Atšaukti"
+    }
+  },
+  "legal": {
+    "termsTitle": "Naudojimosi taisyklės",
+    "terms": [
+      "Platforma jungia maitinimo įstaigas, kurios parduoda likusį maistą su nuolaida, ir klientus, kurie jį rezervuoja, apmoka ir atsiima įstaigoje.",
+      "Klientas rezervuoja pasiūlymą ir per 10 min. jį apmoka. Apmokėjus suteikiamas atsiėmimo kodas, kurį reikia parodyti įstaigoje atsiėmimo laiku.",
+      "Rezervaciją galima atšaukti iki atsiėmimo pradžios – pinigai grąžinami. Neatsiėmus maisto, pinigai negrąžinami. Per 30 dienų neatsiėmus trijų rezervacijų, rezervuoti draudžiama 7 dienas.",
+      "Įstaiga atsako už maisto kokybę, alergenų informaciją ir atitiktį VMVT reikalavimams.",
+      "Platforma gali užblokuoti paskyrą, jei pažeidžiamos šios taisyklės."
+    ],
+    "privacyTitle": "Privatumo politika",
+    "privacy": [
+      "Tvarkome tik paslaugai teikti būtinus duomenis: vardą, el. paštą, telefono numerį, rezervacijas ir mokėjimų informaciją. Mokėjimo kortelių duomenis tvarko mokėjimų paslaugų teikėjas Stripe, platforma jų nesaugo.",
+      "Jūsų vietą saugome tik tada, kai pranešimų nustatymuose sutinkate gauti pranešimus apie netoliese esančius pasiūlymus.",
+      "El. laiškai apie naujus pasiūlymus siunčiami tik gavus sutikimą. Laiškai apie paskyrą, rezervacijas ir mokėjimus siunčiami visada.",
+      "Naudojami tik būtini sesijos slapukai.",
+      "Paskyros duomenis galite peržiūrėti ir pakeisti, o kliento paskyrą – ir ištrinti. Ištrynus asmens duomenys nuasmeninami, tačiau finansiniai įrašai saugomi, kaip reikalauja įstatymai."
+    ]
   }
 }

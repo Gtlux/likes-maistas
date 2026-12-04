@@ -24,6 +24,11 @@ export const configSchema = z
     TEST_DATABASE_URL: optionalString,
 
     COMMISSION_PERCENT: z.coerce.number().min(0).max(100).default(10),
+    // Užklausų dažnio ribojimas (R36). Išjungti galima tik E2E testams.
+    RATE_LIMIT_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
 
     PAYMENT_PROVIDER: z.enum(["fake", "stripe"]).default("fake"),
     EMAIL_PROVIDER: z.enum(["fake", "resend"]).default("fake"),
