@@ -25,7 +25,8 @@
       "offers": "Pasiūlymai",
       "users": "Vartotojai",
       "notifications": "Pranešimai",
-      "account": "Paskyra"
+      "account": "Paskyra",
+      "refunds": "Nepavykę grąžinimai"
     },
     "logout": "Atsijungti",
     "myPanel": "Mano valdymas"
@@ -254,7 +255,10 @@
       "newOffer": "„{restaurant}“ paskelbė „{title}“ ({distance}).",
       "pickupReminder": "Atsiėmimas prasideda po {minutes} min. ({start}–{end}): „{title}“, {restaurant}, {address}. Atsiėmimo kodas: {code}.",
       "postReminder": "Primename: paskelbkite šiandien likusį maistą restorane „{name}“.",
-      "restaurantDeactivated": "Restoranas „{name}“ 12 mėnesių neskelbė pasiūlymų ir neturėjo rezervacijų, todėl pažymėtas neaktyviu ir nerodomas paieškoje. Prisijungus jis vėl taps aktyvus."
+      "restaurantDeactivated": "Restoranas „{name}“ 12 mėnesių neskelbė pasiūlymų ir neturėjo rezervacijų, todėl pažymėtas neaktyviu ir nerodomas paieškoje. Prisijungus jis vėl taps aktyvus.",
+      "offerRemovedRestaurant": "Administratorius pašalino jūsų pasiūlymą „{title}“. Priežastis: {reason}. {count, plural, =0 {Apmokėtų rezervacijų nebuvo.} one {# apmokėtos rezervacijos pinigai grąžinami klientui.} few {# apmokėtų rezervacijų pinigai grąžinami klientams.} other {# apmokėtų rezervacijų pinigai grąžinami klientams.}}",
+      "accountBlocked": "Jūsų paskyra užblokuota. Priežastis: {reason}. Prisijungti nebegalėsite; apmokėtos rezervacijos galioja iki atsiėmimo laiko pabaigos.",
+      "accountUnblocked": "Jūsų paskyra atblokuota. Priežastis: {reason}. Vėl galite prisijungti."
     }
   },
   "restaurantRegistration": {
@@ -441,7 +445,8 @@
     "reasonPlaceholder": "Pvz. baigėsi produktai",
     "confirmCancel": "Atšaukti pasiūlymą",
     "keep": "Grįžti",
-    "listTitle": "Mano pasiūlymai"
+    "listTitle": "Mano pasiūlymai",
+    "notRemovable": "Pašalinti galima tik aktyvų arba išparduotą pasiūlymą."
   },
   "search": {
     "title": "Pasiūlymai netoliese",
@@ -652,5 +657,86 @@
     "geocoderUnavailable": "Adreso paieška šiuo metu neveikia. Naudokite savo vietą arba bandykite vėliau.",
     "locationRequired": "Įveskite adresą arba naudokite savo vietą.",
     "mapPlaceholder": "Nurodžius vietą čia matysite pranešimų spindulį."
+  },
+  "adminOffers": {
+    "title": "Pasiūlymai",
+    "search": "Ieškoti pagal pavadinimą ar restoraną",
+    "searchButton": "Ieškoti",
+    "empty": "Pasiūlymų nerasta.",
+    "columns": {
+      "offer": "Pasiūlymas",
+      "restaurant": "Restoranas",
+      "pickup": "Atsiėmimas",
+      "remaining": "Likutis",
+      "status": "Būsena",
+      "actions": "Veiksmai"
+    },
+    "remove": "Pašalinti",
+    "removeTitle": "Pašalinti pasiūlymą „{title}“?",
+    "removeImpact": "Pasiūlymas turi {paid, plural, one {# apmokėtą rezervaciją} few {# apmokėtas rezervacijas} other {# apmokėtų rezervacijų}}{pending, plural, =0 {} one { ir # neapmokėtą} few { ir # neapmokėtas} other { ir # neapmokėtų}}. Klientams bus grąžinti pinigai ir išsiųsti pranešimai.",
+    "removeNoImpact": "Pasiūlymas rezervacijų neturi.",
+    "removeFinal": "Restoranas bus informuotas. Šio veiksmo atšaukti negalima.",
+    "reason": "Pašalinimo priežastis",
+    "reasonPlaceholder": "Neatitinka maisto saugos reikalavimų",
+    "confirm": "Pašalinti",
+    "keep": "Atšaukti",
+    "removed": "Pasiūlymas pašalintas. Klientai ir restoranas informuoti."
+  },
+  "adminUsers": {
+    "title": "Vartotojai",
+    "search": "Ieškoti pagal vardą ar el. paštą",
+    "searchButton": "Ieškoti",
+    "filterLabel": "Filtruoti vartotojus",
+    "filters": {
+      "visi": "Visi",
+      "klientai": "Klientai",
+      "restoranai": "Restoranai",
+      "uzblokuoti": "Užblokuoti"
+    },
+    "empty": "Vartotojų nerasta.",
+    "columns": {
+      "name": "Vardas / pavadinimas",
+      "email": "El. paštas",
+      "role": "Rolė",
+      "created": "Registruotas",
+      "status": "Būsena",
+      "actions": "Veiksmai"
+    },
+    "roles": {
+      "CLIENT": "Klientas",
+      "RESTAURANT": "Restoranas",
+      "ADMIN": "Administratorius"
+    },
+    "deleted": "Ištrinta",
+    "block": "Užblokuoti",
+    "unblock": "Atblokuoti",
+    "blockTitle": "Užblokuoti paskyrą „{name}“?",
+    "unblockTitle": "Atblokuoti paskyrą „{name}“?",
+    "blockText": "Vartotojas negalės prisijungti, o jo apmokėtos rezervacijos galios iki atsiėmimo laiko pabaigos. Apie blokavimą jis bus informuotas el. paštu.",
+    "unblockText": "Vartotojas vėl galės prisijungti. Galiojantis rezervavimo draudimas lieka. Apie atblokavimą jis bus informuotas el. paštu.",
+    "blockReason": "Blokavimo priežastis",
+    "unblockReason": "Atblokavimo priežastis",
+    "blockPlaceholder": "Pakartotinai pažeidžia naudojimosi taisykles",
+    "unblockPlaceholder": "Pažeidimas išspręstas",
+    "keep": "Atšaukti",
+    "blocked": "Paskyra užblokuota, vartotojui išsiųstas laiškas.",
+    "unblocked": "Paskyra atblokuota, vartotojui išsiųstas laiškas.",
+    "notAllowed": "Šios paskyros blokuoti negalima.",
+    "notActive": "Užblokuoti galima tik aktyvią paskyrą.",
+    "notBlocked": "Atblokuoti galima tik užblokuotą paskyrą."
+  },
+  "adminRefunds": {
+    "title": "Nepavykę grąžinimai",
+    "intro": "Šių grąžinimų nepavyko atlikti automatiškai po kelių bandymų. Grąžinkite pinigus rankiniu būdu Stripe skydelyje pagal operacijos ID ir susisiekite su klientu.",
+    "empty": "Nepavykusių grąžinimų nėra.",
+    "columns": {
+      "reservation": "Rezervacija",
+      "client": "Klientas",
+      "offer": "Pasiūlymas ir restoranas",
+      "amount": "Suma",
+      "attempts": "Bandymai",
+      "operation": "Operacijos ID",
+      "cancelled": "Atšaukta"
+    }
   }
 }

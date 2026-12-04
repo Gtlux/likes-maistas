@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–7 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos; pranešimai ir laiko užduotys). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–8 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos; pranešimai ir laiko užduotys; administratorius). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -97,6 +97,14 @@ npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 ```bash
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/tick
 ```
+
+## Administratorius
+
+- Administratorius sukuriamas komanda `npm run create-admin -- --email ... --password ...` (žr. aukščiau).
+- „Pasiūlymai“ `/admin/pasiulymai`: paieška pagal pavadinimą ar restoraną; aktyvų ar išparduotą pasiūlymą galima pašalinti nurodžius priežastį. Patvirtinimo lange parodoma, kiek rezervacijų bus atšaukta; klientams grąžinami pinigai, informuojami klientai ir restoranas.
+- „Vartotojai“ `/admin/vartotojai`: paieška pagal vardą ar el. paštą, filtrai „Visi“, „Klientai“, „Restoranai“, „Užblokuoti“. Aktyvią paskyrą galima užblokuoti, užblokuotą – atblokuoti (priežastis privaloma, vartotojui siunčiamas laiškas). Užblokuoto kliento apmokėtos rezervacijos galioja, atblokavus rezervavimo draudimas lieka. Administratorių ir ištrintų paskyrų blokuoti negalima.
+- „Nepavykę grąžinimai“ `/admin/grazinimai`: grąžinimai, kurių nepavyko atlikti po 3 pakartojimų, su Stripe operacijos ID – juos reikia sutvarkyti rankiniu būdu. Meniu rodo jų skaičių.
+- Visi administratoriaus veiksmai įrašomi į veiksmų žurnalą (`veiksmų_žurnalas`).
 
 ## Testai ir kokybė
 

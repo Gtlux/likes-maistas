@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
-import type { User } from "@prisma/client";
+import type { Prisma, User } from "@prisma/client";
 
 import { getConfig } from "@/lib/config";
 import { prisma } from "@/lib/db";
 import {
   accountUpdateSchema,
+  blockReasonSchema,
   clientRegistrationSchema,
   deleteAccountSchema,
   emailOnlySchema,
@@ -15,6 +16,8 @@ import { audit, auditError } from "@/server/admin/audit";
 import { DomainError } from "@/server/errors";
 import { parse } from "@/server/validation";
 import { getEmailSender } from "@/server/notifications/email";
+import { deliverEmails, notify } from "@/server/notifications/service";
+import { serverT } from "@/lib/i18n-server";
 import { resetPasswordTemplate, verifyEmailTemplate } from "@/server/notifications/templates";
 import { hashPassword, verifyPassword } from "./password";
 import { generateToken, hashToken, RESET_PASSWORD_TTL_MS, VERIFY_EMAIL_TTL_MS } from "./tokens";
@@ -313,4 +316,80 @@ export async function createAdmin(input: { email: string; password: string; name
   });
   await audit({ action: "administratorius_sukurtas", entityType: "vartotojas", entityId: user.id });
   return user;
+}
+
+// ---------- R8 blokavimas (wf12) ----------
+
+const DELETED_EMAIL_SUFFIX = "@invalid";
+
+/** Ištrinta (nuasmeninta, R6) paskyra – sąraše rodoma, bet veiksmų nėra. */
+export function isDeletedAccount(user: Pick<User, "email">): boolean {
+  return user.email.endsWith(DELETED_EMAIL_SUFFIX);
+}
+
+/**
+ * R8: administratorius blokuoja aktyvią arba atblokuoja užblokuotą paskyrą su privaloma priežastimi.
+ * Vartotojui siunčiamas laiškas. Užblokuoto kliento PAID rezervacijos lieka galioti, o atblokavus
+ * galiojantis rezervavimo draudimas lieka (šie laukai nekeičiami). Administratorių blokuoti negalima.
+ */
+export async function setUserBlocked(admin: User, userId: number, blocked: boolean, input: unknown) {
+  if (admin.role !== "ADMIN") throw new DomainError("errors.forbidden");
+  const { reason } = parse(blockReasonSchema, input);
+  const notificationId = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id: userId } });
+    if (!user || user.role === "ADMIN" || isDeletedAccount(user)) throw new DomainError("adminUsers.notAllowed");
+    const from = blocked ? "ACTIVE" : "BLOCKED";
+    const changed = await tx.user.updateMany({
+      where: { id: userId, status: from },
+      data: { status: blocked ? "BLOCKED" : "ACTIVE", ...(blocked ? {} : { failedLogins: 0, lockedUntil: null }) },
+    });
+    if (changed.count === 0) throw new DomainError(blocked ? "adminUsers.notActive" : "adminUsers.notBlocked");
+    await audit(
+      {
+        userId: admin.id,
+        action: blocked ? "paskyra_užblokuota_admin" : "paskyra_atblokuota",
+        entityType: "vartotojas",
+        entityId: userId,
+        data: { reason },
+      },
+      tx,
+    );
+    return notify(
+      {
+        recipientId: userId,
+        type: blocked ? "ACCOUNT_BLOCKED" : "ACCOUNT_UNBLOCKED",
+        text: serverT()(blocked ? "notifications.text.accountBlocked" : "notifications.text.accountUnblocked", {
+          reason,
+        }),
+        emailRequired: true,
+      },
+      tx,
+    );
+  });
+  await deliverEmails([notificationId]);
+}
+
+export const USER_FILTERS = ["visi", "klientai", "restoranai", "uzblokuoti"] as const;
+export type UserFilter = (typeof USER_FILTERS)[number];
+
+/** wf12: vartotojų sąrašas su paieška pagal vardą ar el. paštą ir filtrais pagal rolę ir būseną. */
+export async function listUsersForAdmin(admin: User, query = "", filter: UserFilter = "visi", take = 200) {
+  if (admin.role !== "ADMIN") throw new DomainError("errors.forbidden");
+  const q = query.trim();
+  const where: Prisma.UserWhereInput = {
+    ...(filter === "klientai" ? { role: "CLIENT" } : {}),
+    ...(filter === "restoranai" ? { role: "RESTAURANT" } : {}),
+    ...(filter === "uzblokuoti" ? { status: "BLOCKED" } : {}),
+    ...(q
+      ? {
+          OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }],
+        }
+      : {}),
+  };
+  return prisma.user.findMany({
+    where,
+    select: { id: true, name: true, email: true, role: true, status: true, createdAt: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
+  });
 }

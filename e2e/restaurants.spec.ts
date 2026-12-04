@@ -5,6 +5,7 @@ import {
   expectNoHorizontalScroll,
   linkFromLastEmail,
   login,
+  logout,
   PASSWORD,
   prisma,
   uniqueEmail,
@@ -26,13 +27,6 @@ async function registerRestaurant(page: Page, name: string, email: string) {
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Pateikti registraciją" }).click();
   await expect(page.getByText("Patvirtinkite el. paštą")).toBeVisible();
-}
-
-async function logout(page: Page) {
-  // Užvesta pelė sustabdo pranešimo (toast) laikmatį; siauram ekrane jis dengia antraštę su mygtuku
-  await page.mouse.move(1, (page.viewportSize()?.height ?? 600) - 1);
-  await page.getByRole("button", { name: "Atsijungti" }).click();
-  await expect(page.getByRole("link", { name: "Prisijungti" })).toBeVisible();
 }
 
 test("TS08–TS09, TS11–TS12 registracija → patvirtinimas → duomenys ir išmokų sąskaita", async ({ page }) => {

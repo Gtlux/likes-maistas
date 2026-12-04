@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { createRestaurantUser, createUser, expectNoHorizontalScroll, login, prisma } from "./helpers";
+import { createRestaurantUser, createUser, expectNoHorizontalScroll, login, logout, prisma } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   // Žemėlapio plytelės testuose nereikalingos
@@ -17,7 +17,7 @@ test("TS35 ženklelis, atidarius – perskaitytas, „Pažymėti visus“", asyn
 
   await login(page, client.email);
   const nav = page.getByRole("navigation", { name: "Pagrindinis meniu" });
-  await expect(nav.getByTestId("unread-badge")).toHaveText("3");
+  await expect(nav.getByTestId("count-badge")).toHaveText("3");
   await nav.getByRole("link", { name: /Pranešimai/ }).click();
   await expect(page.getByRole("heading", { name: "Pranešimai" })).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -28,12 +28,12 @@ test("TS35 ženklelis, atidarius – perskaitytas, „Pažymėti visus“", asyn
   // Atidarius pranešimas pažymimas perskaitytu ir atidaroma jo nuoroda
   await items.filter({ hasText: "Grąžinta 3,50 €" }).click();
   await expect(page).toHaveURL(/\/rezervacijos$/);
-  await expect(nav.getByTestId("unread-badge")).toHaveText("2");
+  await expect(nav.getByTestId("count-badge")).toHaveText("2");
 
   await nav.getByRole("link", { name: /Pranešimai/ }).click();
   await page.getByRole("button", { name: "Pažymėti visus kaip perskaitytus" }).click();
   await expect(page.getByText("Visi pranešimai pažymėti kaip perskaityti.")).toBeVisible();
-  await expect(nav.getByTestId("unread-badge")).toHaveCount(0);
+  await expect(nav.getByTestId("count-badge")).toHaveCount(0);
   await expect(page.locator('[data-testid="notification"][data-read="false"]')).toHaveCount(0);
 });
 
@@ -73,7 +73,7 @@ test("TS36 pranešimų nustatymus mato ir keičia tik klientas", async ({ page }
     .toBeNull();
 
   // Restorano darbuotojas nustatymų nemato
-  await page.getByRole("button", { name: "Atsijungti" }).click();
+  await logout(page);
   const staff = await createRestaurantUser();
   await login(page, staff.email);
   await page.goto("/restoranas/paskyra");

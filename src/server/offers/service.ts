@@ -274,6 +274,85 @@ export async function cancelOffer(user: User, offerId: number, input: unknown, n
   return updated;
 }
 
+// ---------- R17 administratoriaus pašalinimas (wf10) ----------
+
+/**
+ * R17: administratorius pašalina pasiūlymą nurodęs priežastį. Būsena REMOVED – galutinė; rezervacijos
+ * atšaukiamos kaip atšaukiant pasiūlymą, informuojami klientai ir restoranas (SR10 – veiksmas žurnale).
+ */
+export async function removeOffer(admin: User, offerId: number, input: unknown, now = new Date()): Promise<Offer> {
+  if (admin.role !== "ADMIN") throw new DomainError("errors.forbidden");
+  const { reason } = parse(offerReasonSchema, input);
+  const { updated, result } = await prisma.$transaction(async (tx) => {
+    const locked = await lockOffer(tx, offerId);
+    if (!locked) throw new DomainError("offers.notFound");
+    if (!EDITABLE_STATUSES.includes(locked.status)) throw new DomainError("offers.notRemovable");
+    const offer = await tx.offer.findUniqueOrThrow({
+      where: { id: offerId },
+      include: { restaurant: { select: { name: true, account: { select: { id: true } } } } },
+    });
+    const updated = await tx.offer.update({
+      where: { id: offer.id },
+      data: { status: "REMOVED", reason, statusChangedAt: now },
+    });
+    const result = await closeOfferReservations(tx, offer, "OFFER_REMOVED", reason, now, admin.id);
+    if (offer.restaurant.account) {
+      result.notificationIds.push(
+        await notify(
+          {
+            recipientId: offer.restaurant.account.id,
+            type: "OFFER_REMOVED",
+            text: serverT()("notifications.text.offerRemovedRestaurant", {
+              title: offer.title,
+              reason,
+              count: result.refundPaymentIds.length,
+            }),
+            link: "/restoranas/pasiulymai",
+            emailRequired: true,
+          },
+          tx,
+        ),
+      );
+    }
+    await audit(
+      {
+        userId: admin.id,
+        action: "pasiūlymas_pašalintas",
+        entityType: "pasiūlymas",
+        entityId: offer.id,
+        data: { reason, grąžinimai: result.refundPaymentIds.length },
+      },
+      tx,
+    );
+    return { updated, result };
+  });
+  await afterClose(result, now);
+  return updated;
+}
+
+/** wf10: administratoriaus pasiūlymų paieška pagal pavadinimą ar restoraną (naujausi viršuje). */
+export async function listOffersForAdmin(admin: User, query = "", now = new Date(), take = 100) {
+  if (admin.role !== "ADMIN") throw new DomainError("errors.forbidden");
+  await expireReservations(now);
+  await closeExpiredOffers(now);
+  const q = query.trim();
+  const offers = await prisma.offer.findMany({
+    where: q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { restaurant: { name: { contains: q, mode: "insensitive" } } },
+          ],
+        }
+      : {},
+    include: { restaurant: { select: { name: true } } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
+  });
+  const impacts = await cancelImpacts(offers.filter((o) => EDITABLE_STATUSES.includes(o.status)).map((o) => o.id));
+  return offers.map((o) => ({ ...o, impact: impacts.get(o.id) ?? null }));
+}
+
 // ---------- darbuotojo sąrašas (wf5) ----------
 
 export async function listOwnOffers(user: User, status?: OfferStatus, now = new Date()) {

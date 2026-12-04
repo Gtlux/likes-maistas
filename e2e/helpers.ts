@@ -50,6 +50,18 @@ export async function login(page: Page, email: string, password = PASSWORD) {
   await expect(page).not.toHaveURL(/\/prisijungti/);
 }
 
+/**
+ * Atsijungimas. Prieš tai palaukiama, kol baigsis vykstančios užklausos (pvz. `router.refresh()` po veiksmo):
+ * vėluojantis atsakymas su senu slapuku galėtų atnaujinti sesiją po atsijungimo.
+ */
+export async function logout(page: Page) {
+  await page.waitForLoadState("networkidle");
+  // Užvesta pelė sustabdo pranešimo (toast) laikmatį; siauram ekrane jis dengia antraštę su mygtuku
+  await page.mouse.move(1, (page.viewportSize()?.height ?? 600) - 1);
+  await page.getByRole("button", { name: "Atsijungti" }).click();
+  await expect(page.getByRole("link", { name: "Prisijungti" })).toBeVisible();
+}
+
 /** Nuoroda iš paskutinio netikro laiško gavėjui. */
 export async function linkFromLastEmail(to: string): Promise<string> {
   await expect.poll(async () => prisma.testEmail.count({ where: { to } }), { timeout: 10_000 }).toBeGreaterThan(0);

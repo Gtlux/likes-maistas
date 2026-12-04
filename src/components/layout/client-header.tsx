@@ -7,7 +7,7 @@ import { roleHome } from "@/lib/route-access";
 import { unreadCount } from "@/server/notifications/service";
 import { getCurrentUser } from "@/server/users/session";
 import { LogoutButton } from "./logout-button";
-import { notificationsLabel } from "./notifications-label";
+import { withCountBadge } from "./count-badge";
 import { NavLink } from "./nav-link";
 
 /** Kliento viršutinis meniu (IR1, maketai wfk1, wfk2). Svečiui – tik „Pasiūlymai“. */
@@ -20,7 +20,7 @@ export async function ClientHeader() {
       ? [
           { href: "/", label: t("nav.offers") },
           { href: "/rezervacijos", label: t("nav.myReservations") },
-          { href: "/pranesimai", label: notificationsLabel(t("nav.notifications"), unread) },
+          { href: "/pranesimai", label: withCountBadge(t("nav.notifications"), unread) },
           { href: "/paskyra", label: t("nav.account") },
         ]
       : [

@@ -87,3 +87,8 @@ export function fieldErrorsOf(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+/** R8: blokavimo ir atblokavimo priežastis – privaloma. */
+export const blockReasonSchema = z.object({
+  reason: z.string().trim().min(1, "validation.required").min(3, "validation.tooShort").max(500, "validation.tooLong"),
+});
