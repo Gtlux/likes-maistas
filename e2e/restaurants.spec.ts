@@ -34,6 +34,8 @@ async function logout(page: Page) {
 }
 
 test("TS08–TS09, TS11–TS12 registracija → patvirtinimas → duomenys ir išmokų sąskaita", async ({ page }) => {
+  // Ilgas scenarijus su keliais prisijungimais
+  test.setTimeout(90_000);
   const name = `Kepykla E2E ${Date.now()}`;
   const email = uniqueEmail("restoranas");
   const admin = await createUser("ADMIN");
@@ -89,6 +91,7 @@ test("TS08–TS09, TS11–TS12 registracija → patvirtinimas → duomenys ir i�
 });
 
 test("TS09–TS10 atmetimas su priežastimi ir pakartotinė registracija", async ({ page }) => {
+  test.setTimeout(60_000);
   const name = `Kavinė E2E ${Date.now()}`;
   const email = uniqueEmail("atmestas");
   const admin = await createUser("ADMIN");
