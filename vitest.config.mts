@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // tsconfig nurodo `jsx: preserve` (Next.js); testams (el. laiškų šablonai) JSX verčiamas čia
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     tsconfigPaths: true,
     alias: { "server-only": fileURLToPath(new URL("./tests/helpers/server-only.ts", import.meta.url)) },

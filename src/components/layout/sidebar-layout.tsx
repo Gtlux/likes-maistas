@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "./logout-button";
 import { NavLink } from "./nav-link";
 
-type Item = { href: string; label: string };
+type Item = { href: string; label: React.ReactNode };
 
 /** Restorano darbuotojo ir administratoriaus išdėstymas su šoniniu meniu (IR1, maketas wf5). */
 export async function SidebarLayout({

@@ -2,7 +2,7 @@
 
 Interneto platforma, kurioje restoranai, kavinės, kepyklos ir parduotuvės parduoda likusį maistą su nuolaida, o klientai jį randa žemėlapyje, rezervuoja, apmoka ir atsiima su kodu. Projektas kuriamas pagal `docs/PLANAS.md` ir komandos dokumentus D2 (reikalavimai) bei D3 (projektavimas).
 
-**Būsena:** atlikti 1–6 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
+**Būsena:** atlikti 1–7 etapai (projekto pagrindas; paskyros ir autentifikacija; restoranai ir administratoriaus patvirtinimas; pasiūlymai ir paieška; rezervavimas ir mokėjimai; atsiėmimas, suvestinė ir išmokos; pranešimai ir laiko užduotys). Kiti etapai – `docs/PLANAS.md` 6 skyriuje.
 
 ## Technologijos
 
@@ -84,7 +84,19 @@ npm run create-admin -- --email admin@pvz.lt --password "IlgasSlaptazodis1"
 - Pasibaigus atsiėmimo laikui neatsiimta rezervacija tampa „Neatsiimta“, pinigai negrąžinami. Klientui per 30 d. neatsiėmus 3 kartus – 7 d. draudimas rezervuoti (pranešimas ir laiškas).
 - Išmoka restoranui (Stripe Transfer į susietą sąskaitą) vykdoma iškart po išdavimo arba neatsiėmimo: `komisinis = suma × COMMISSION_PERCENT / 100` (apvalinama iki cento, numatyta 10 %), restoranui – likusi suma. Nepavykusi išmoka kartojama vėliau.
 - „Dienos suvestinė“ `/restoranas/suvestine?data=2026-11-21`: parduotos, atsiimtos, neatsiimtos ir atšauktos porcijos, pajamos (įvykdytų ir neatsiimtų rezervacijų suma), pasiūlymų ir rezervacijų lentelės.
-- Kol laiko užduotys neįdiegtos (7 etapas), neatsiėmimai ir išmokos tikrinami atidarant šiuos langus, „Mano rezervacijas“ ir rezervuojant.
+- Neatsiėmimai ir išmokos tikrinami laiko užduotyje ir papildomai atidarant šiuos langus, „Mano rezervacijas“ ir rezervuojant.
+
+## Pranešimai ir laiko užduotys
+
+- Pranešimai `/pranesimai` (restoranui `/restoranas/pranesimai`, administratoriui `/admin/pranesimai`): meniu rodo neperskaitytų skaičių, atidarytas pranešimas pažymimas perskaitytu ir atveria susijusį langą, yra „Pažymėti visus kaip perskaitytus“.
+- Klientas „Paskyroje“ nustato pranešimų vietą (adresas arba „Naudoti mano vietą“, saugoma tik pažymėjus sutikimą), spindulį 1–20 km ir sutikimą gauti laiškus apie naujus pasiūlymus. Paskelbus pasiūlymą, pranešimas sukuriamas klientams, kurių spindulyje yra restoranas.
+- El. laiškai kuriami su `react-email` (`src/server/notifications/templates.tsx`). Rezervacijų, mokėjimų, paskyros ir registracijos laiškai siunčiami visada, apie naujus pasiūlymus – tik su sutikimu.
+- Laiko užduotys: `POST /api/cron/tick` su antrašte `Authorization: Bearer $CRON_SECRET` (kitaip – 401), kviečiama kas minutę. Žingsniai: neapmokėtos rezervacijos, pasiūlymų uždarymas, neatsiėmimai, išmokos, grąžinimų pakartojimai (kas 15 min., po 3 – administratoriui), priminimai (klientui 30 min. iki atsiėmimo, restoranui – nustatytu laiku), laiškų eilė, kartą per parą po 03:00 – neaktyvūs restoranai (12 mėn. be veiklos; prisijungus vėl aktyvūs).
+- `docker compose up` paleidžia ir `cron` paslaugą, kuri užduotį kviečia kas minutę. Be Docker užduotį galima iškviesti ranka:
+
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/tick
+```
 
 ## Testai ir kokybė
 

@@ -32,6 +32,16 @@ services:
       db:
         condition: service_healthy
 
+  # Laiko užduotys vietoje (R34); internete – cron-job.org
+  cron:
+    image: curlimages/curl:8.11.1
+    env_file: .env
+    entrypoint: ["sh", "-c"]
+    command:
+      - 'while true; do sleep 60; curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/tick > /dev/null || echo "cron: nepavyko"; done'
+    depends_on:
+      - app
+
 volumes:
   db-data:
   uploads:

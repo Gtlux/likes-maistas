@@ -38,7 +38,7 @@ export async function sendVerificationEmail(user: Pick<User, "id" | "name" | "em
   });
   const url = `${getConfig().APP_URL}/patvirtinti?token=${encodeURIComponent(token)}`;
   try {
-    await getEmailSender().send({ to: user.email, ...verifyEmailTemplate(user.name, url) });
+    await getEmailSender().send({ to: user.email, ...(await verifyEmailTemplate(user.name, url)) });
   } catch (e) {
     await auditError("el_pašto_patvirtinimo_laiškas", e);
   }
@@ -187,7 +187,7 @@ export async function requestPasswordReset(input: unknown, now = new Date()) {
   });
   const url = `${getConfig().APP_URL}/atkurti?token=${encodeURIComponent(token)}`;
   try {
-    await getEmailSender().send({ to: user.email, ...resetPasswordTemplate(user.name, url) });
+    await getEmailSender().send({ to: user.email, ...(await resetPasswordTemplate(user.name, url)) });
   } catch (e) {
     await auditError("slaptažodžio_atkūrimo_laiškas", e);
   }

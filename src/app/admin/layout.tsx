@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { SidebarLayout } from "@/components/layout/sidebar-layout";
+import { notificationsLabel } from "@/components/layout/notifications-label";
+import { unreadCount } from "@/server/notifications/service";
 import { requireUser } from "@/server/users/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -10,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/restoranai", label: t("restaurants") },
     { href: "/admin/pasiulymai", label: t("offers") },
     { href: "/admin/vartotojai", label: t("users") },
-    { href: "/admin/pranesimai", label: t("notifications") },
+    { href: "/admin/pranesimai", label: notificationsLabel(t("notifications"), await unreadCount(user.id)) },
     { href: "/admin/paskyra", label: t("account") },
   ];
   const tAdmin = await getTranslations("admin");

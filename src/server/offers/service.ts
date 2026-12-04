@@ -7,7 +7,7 @@ import { boundingBox } from "@/lib/geo";
 import { offerReasonSchema, offerSchema, serializeAllergens, type SearchParams } from "@/lib/validation/offers";
 import { serverT } from "@/lib/i18n-server";
 import { audit } from "@/server/admin/audit";
-import { deliverEmails, notify } from "@/server/notifications/service";
+import { deliverEmails, notify, notifyNewOffer } from "@/server/notifications/service";
 import { cancelPaymentIntentSafely, processRefund } from "@/server/payments/service";
 import { cancelPaidReservation, failPendingReservation } from "@/server/reservations/internal";
 import { expireReservations } from "@/server/reservations/service";
@@ -96,6 +96,7 @@ export async function createOffer(user: User, input: unknown, now = new Date()):
       },
     });
     await audit({ userId: user.id, action: "pasiūlymas_paskelbtas", entityType: "pasiūlymas", entityId: offer.id }, tx);
+    await notifyNewOffer(offer, restaurant, tx);
     return offer;
   });
 }

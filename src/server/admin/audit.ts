@@ -12,6 +12,8 @@ export async function audit(
     entityType: string;
     entityId: string | number;
     data?: Prisma.InputJsonValue;
+    /** Įvykio laikas; numatyta – dabar (testams ir laiko užduotims). */
+    at?: Date;
   },
   db: Db = prisma,
 ) {
@@ -22,6 +24,7 @@ export async function audit(
       entityType: entry.entityType,
       entityId: String(entry.entityId),
       data: entry.data,
+      ...(entry.at ? { createdAt: entry.at } : {}),
     },
   });
 }

@@ -250,7 +250,11 @@
       "offerCancelledPending": "Pasiūlymas „{title}“ ({restaurant}) atšauktas. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja.",
       "offerRemovedPaid": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Jūsų rezervacija atšaukta, {amount} bus grąžinta.",
       "offerRemovedPending": "Pasiūlymą „{title}“ ({restaurant}) pašalino administratorius. Priežastis: {reason}. Neapmokėta rezervacija nebegalioja.",
-      "reservationBan": "Per 30 dienų neatsiėmėte {count} rezervacijų, todėl rezervuoti negalėsite iki {date} {time}. Kitos funkcijos veikia kaip įprasta."
+      "reservationBan": "Per 30 dienų neatsiėmėte {count} rezervacijų, todėl rezervuoti negalėsite iki {date} {time}. Kitos funkcijos veikia kaip įprasta.",
+      "newOffer": "„{restaurant}“ paskelbė „{title}“ ({distance}).",
+      "pickupReminder": "Atsiėmimas prasideda po {minutes} min. ({start}–{end}): „{title}“, {restaurant}, {address}. Atsiėmimo kodas: {code}.",
+      "postReminder": "Primename: paskelbkite šiandien likusį maistą restorane „{name}“.",
+      "restaurantDeactivated": "Restoranas „{name}“ 12 mėnesių neskelbė pasiūlymų ir neturėjo rezervacijų, todėl pažymėtas neaktyviu ir nerodomas paieškoje. Prisijungus jis vėl taps aktyvus."
     }
   },
   "restaurantRegistration": {
@@ -619,5 +623,34 @@
       "amount": "Suma",
       "status": "Būsena"
     }
+  },
+  "notificationsPage": {
+    "title": "Pranešimai",
+    "markAll": "Pažymėti visus kaip perskaitytus",
+    "allRead": "Visi pranešimai pažymėti kaip perskaityti.",
+    "empty": "Pranešimų nėra.",
+    "unread": "Neperskaitytas"
+  },
+  "settings": {
+    "title": "Pranešimų nustatymai",
+    "locationConsent": "Sutinku, kad mano vieta būtų išsaugota ir naudojama pranešimams apie naujus pasiūlymus netoliese",
+    "location": "Vieta",
+    "addressPlaceholder": "Adresas, pvz. Gedimino pr. 1, Vilnius",
+    "usingMyLocation": "Naudojama jūsų vieta",
+    "savedLocation": "Išsaugota vieta (įveskite naują adresą, jei norite pakeisti)",
+    "useMyLocation": "Naudoti mano vietą",
+    "locating": "Nustatoma vieta…",
+    "locationError": "Nepavyko nustatyti vietos. Įveskite adresą.",
+    "radius": "Spindulys",
+    "km": "{km} km",
+    "radiusRange": "Spindulys turi būti nuo 1 iki 20 km.",
+    "emailConsent": "Gauti el. laiškus apie naujus pasiūlymus",
+    "noLocationHint": "Be vietos pranešimai apie naujus pasiūlymus nesiunčiami. Kiti pranešimai (rezervacijos, mokėjimai) siunčiami visada.",
+    "save": "Išsaugoti nustatymus",
+    "saved": "Nustatymai išsaugoti.",
+    "addressNotFound": "Adresas nerastas. Patikslinkite jį.",
+    "geocoderUnavailable": "Adreso paieška šiuo metu neveikia. Naudokite savo vietą arba bandykite vėliau.",
+    "locationRequired": "Įveskite adresą arba naudokite savo vietą.",
+    "mapPlaceholder": "Nurodžius vietą čia matysite pranešimų spindulį."
   }
 }

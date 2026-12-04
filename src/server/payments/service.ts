@@ -15,6 +15,8 @@ type Tx = Prisma.TransactionClient;
 
 /** R27: po pirmo bandymo dar 3 pakartojimai, tada REFUND_FAILED. */
 export const MAX_REFUND_RETRIES = 3;
+/** R27: nepavykęs grąžinimas kartojamas kas 15 min. */
+export const REFUND_RETRY_INTERVAL_MS = 15 * 60 * 1000;
 
 const money = (v: Prisma.Decimal | number) => formatPrice(Number(v), getConfig().APP_CURRENCY);
 
@@ -58,7 +60,7 @@ async function finalizeRefund(tx: Tx, paymentId: number, refundId: string, now: 
   );
 }
 
-async function recordRefundFailure(paymentId: number, error: string): Promise<number[]> {
+async function recordRefundFailure(paymentId: number, error: string, now: Date): Promise<number[]> {
   return prisma.$transaction(async (tx) => {
     const p = await tx.payment.findUnique({ where: { id: paymentId } });
     if (!p || p.status !== "REFUNDING") return [];
@@ -66,7 +68,8 @@ async function recordRefundFailure(paymentId: number, error: string): Promise<nu
     const failed = attempts > MAX_REFUND_RETRIES;
     await tx.payment.update({
       where: { id: paymentId },
-      data: { refundAttempts: attempts, ...(failed ? { status: "REFUND_FAILED" } : {}) },
+      // refundId išvalomas: kitas bandymas kuria naują grąžinimą (nauju idempotency raktu)
+      data: { refundAttempts: attempts, refundId: null, ...(failed ? { status: "REFUND_FAILED" } : {}) },
     });
     await audit(
       {
@@ -74,6 +77,7 @@ async function recordRefundFailure(paymentId: number, error: string): Promise<nu
         entityType: "mokėjimas",
         entityId: paymentId,
         data: { bandymai: attempts, klaida: error },
+        at: now,
       },
       tx,
     );
@@ -113,10 +117,10 @@ export async function processRefund(paymentId: number, now = new Date()): Promis
       // Patvirtinimas ateis per `refund.updated` webhook
       await prisma.payment.update({ where: { id: payment.id }, data: { refundId: result.id } });
     } else {
-      ids = await recordRefundFailure(payment.id, "teikėjas atmetė grąžinimą");
+      ids = await recordRefundFailure(payment.id, "teikėjas atmetė grąžinimą", now);
     }
   } catch (e) {
-    ids = await recordRefundFailure(payment.id, e instanceof Error ? e.message : String(e));
+    ids = await recordRefundFailure(payment.id, e instanceof Error ? e.message : String(e), now);
   }
   await deliverEmails(ids);
 }
@@ -175,7 +179,7 @@ export async function handlePaymentEvent(event: PaymentEvent, now = new Date()):
     throw e;
   }
   for (const id of after.failedRefundPaymentIds) {
-    after.notificationIds.push(...(await recordRefundFailure(id, "refund.updated: nepavyko")));
+    after.notificationIds.push(...(await recordRefundFailure(id, "refund.updated: nepavyko", now)));
   }
   for (const id of after.refundPaymentIds) await processRefund(id, now);
   await deliverEmails(after.notificationIds);
@@ -327,5 +331,35 @@ export async function processPendingPayouts(now = new Date()): Promise<number> {
   });
   let count = 0;
   for (const p of pending) if (await processPayout(p.id, now)) count++;
+  return count;
+}
+
+// ---------- R27 grąžinimų pakartojimai (R34 5 žingsnis) ----------
+
+/**
+ * Pakartoja nepavykusius grąžinimus, jei nuo paskutinės nesėkmės praėjo 15 min. Grąžinimai, kurių
+ * patvirtinimo laukiama iš teikėjo (`refundId` nustatytas), nekartojami. Paskutinės nesėkmės laikas –
+ * iš veiksmų žurnalo (R35), atskiro stulpelio D3 modelyje nėra.
+ */
+export async function retryRefunds(now = new Date()): Promise<number> {
+  const due = await prisma.payment.findMany({
+    where: { status: "REFUNDING", refundId: null },
+    select: { id: true, refundAttempts: true },
+    orderBy: { id: "asc" },
+    take: 100,
+  });
+  let count = 0;
+  for (const p of due) {
+    if (p.refundAttempts > 0) {
+      const last = await prisma.auditLog.findFirst({
+        where: { entityType: "mokėjimas", entityId: String(p.id), action: "grąžinimas_nepavyko" },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      });
+      if (last && now.getTime() - last.createdAt.getTime() < REFUND_RETRY_INTERVAL_MS) continue;
+    }
+    await processRefund(p.id, now);
+    count++;
+  }
   return count;
 }

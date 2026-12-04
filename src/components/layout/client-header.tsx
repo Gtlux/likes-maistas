@@ -4,20 +4,23 @@ import { UserIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { roleHome } from "@/lib/route-access";
+import { unreadCount } from "@/server/notifications/service";
 import { getCurrentUser } from "@/server/users/session";
 import { LogoutButton } from "./logout-button";
+import { notificationsLabel } from "./notifications-label";
 import { NavLink } from "./nav-link";
 
 /** Kliento viršutinis meniu (IR1, maketai wfk1, wfk2). Svečiui – tik „Pasiūlymai“. */
 export async function ClientHeader() {
   const t = await getTranslations();
   const user = await getCurrentUser();
+  const unread = user?.role === "CLIENT" ? await unreadCount(user.id) : 0;
   const items =
     user?.role === "CLIENT"
       ? [
           { href: "/", label: t("nav.offers") },
           { href: "/rezervacijos", label: t("nav.myReservations") },
-          { href: "/pranesimai", label: t("nav.notifications") },
+          { href: "/pranesimai", label: notificationsLabel(t("nav.notifications"), unread) },
           { href: "/paskyra", label: t("nav.account") },
         ]
       : [

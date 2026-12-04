@@ -268,3 +268,61 @@ export async function completePayoutOnboarding(user: User, accountId: string): P
 export function canPublish(r: Pick<Restaurant, "status" | "payoutAccountId">): boolean {
   return r.status === "APPROVED" && !!r.payoutAccountId;
 }
+
+// ---------- R14 neaktyvumas ----------
+
+/** 12 mėnesių atgal nuo `now`. */
+export function monthsAgo(now: Date, months: number): Date {
+  const d = new Date(now);
+  d.setUTCMonth(d.getUTCMonth() - months);
+  return d;
+}
+
+/**
+ * R14 (R34 8 žingsnis): APPROVED restoranas, kuris 12 mėn. neskelbė pasiūlymų, neturėjo rezervacijų ir
+ * kurio paskyra nesijungė, tampa INACTIVE ir gauna pranešimą su laišku. Prisijungus – vėl APPROVED (R2).
+ * Grąžina pažymėtų restoranų skaičių.
+ */
+export async function markInactiveRestaurants(now = new Date()): Promise<number> {
+  const since = monthsAgo(now, 12);
+  const candidates = await prisma.restaurant.findMany({
+    where: {
+      status: "APPROVED",
+      createdAt: { lte: since },
+      offers: {
+        none: { OR: [{ createdAt: { gt: since } }, { reservations: { some: { createdAt: { gt: since } } } }] },
+      },
+      // Prisijungimas po grąžinimo į APPROVED laikomas veikla, kitaip restoranas vėl būtų iškart deaktyvuotas
+      OR: [{ account: null }, { account: { is: { OR: [{ lastLoginAt: null }, { lastLoginAt: { lte: since } }] } } }],
+    },
+    select: { id: true, name: true, account: { select: { id: true } } },
+    take: 200,
+  });
+  const notificationIds: number[] = [];
+  let count = 0;
+  for (const r of candidates) {
+    const id = await prisma.$transaction(async (tx) => {
+      const changed = await tx.restaurant.updateMany({
+        where: { id: r.id, status: "APPROVED" },
+        data: { status: "INACTIVE" },
+      });
+      if (changed.count === 0) return undefined;
+      await audit({ action: "restoranas_neaktyvus", entityType: "restoranas", entityId: r.id, at: now }, tx);
+      if (!r.account) return null;
+      return notify(
+        {
+          recipientId: r.account.id,
+          type: "RESTAURANT_DEACTIVATED",
+          text: serverT()("notifications.text.restaurantDeactivated", { name: r.name }),
+          emailRequired: true,
+        },
+        tx,
+      );
+    });
+    if (id === undefined) continue;
+    count++;
+    if (id !== null) notificationIds.push(id);
+  }
+  await deliverEmails(notificationIds);
+  return count;
+}
