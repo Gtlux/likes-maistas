@@ -21,7 +21,7 @@ async function waitForServiceWorker(page: Page) {
   });
 }
 
-test("manifestas ir piktogramos atitinka diegimo reikalavimus", async ({ page, request }) => {
+test("TS42 manifestas ir piktogramos atitinka diegimo reikalavimus", async ({ page, request }) => {
   await page.goto("/");
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(href).toBe("/manifest.webmanifest");
@@ -46,7 +46,7 @@ test("manifestas ir piktogramos atitinka diegimo reikalavimus", async ({ page, r
   }
 });
 
-test("service worker užregistruojamas ir neišsaugo API bei asmeninių puslapių", async ({ page }) => {
+test("TS42 service worker užregistruojamas ir neišsaugo API bei asmeninių puslapių", async ({ page }) => {
   await page.goto("/");
   await waitForServiceWorker(page);
   const script = await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL);
@@ -67,7 +67,7 @@ test("service worker užregistruojamas ir neišsaugo API bei asmeninių puslapi�
   expect(cached.filter((u) => u.startsWith("/api/"))).toEqual([]);
 });
 
-test("be interneto rodomas /offline su apmokėtos rezervacijos kodu; atsijungus kopija išvaloma", async ({
+test("TS42 be interneto rodomas /offline su apmokėtos rezervacijos kodu; atsijungus kopija išvaloma", async ({
   page,
   context,
 }) => {

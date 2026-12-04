@@ -93,7 +93,7 @@ test("TS13 pasiūlymo paskelbimas su peržiūra ir nuotrauka, redagavimas ir at�
   await expect(page.getByTestId("offer-row").filter({ hasText: title })).toBeVisible();
 });
 
-test("be išmokų sąskaitos skelbti negalima", async ({ page }) => {
+test("TS12 be išmokų sąskaitos skelbti negalima", async ({ page }) => {
   const user = await createRestaurantUser();
   await login(page, user.email);
   await expect(page.getByText("Pasiūlymus skelbti gali tik patvirtintas restoranas")).toBeVisible();

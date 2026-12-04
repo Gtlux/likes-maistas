@@ -119,6 +119,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/c
 npm run lint
 npm run typecheck
 npm test                      # Vitest: unit ir integraciniai (naudoja TEST_DATABASE_URL)
+npm run test:coverage         # tas pats su padengimu; src/server/** turi būti ≥ 80 %
 npm run build && CI=1 npm run test:e2e   # Playwright (kompiuterio ir 360 px projektai)
 ```
 
@@ -130,6 +131,8 @@ DATABASE_URL=postgresql://likes:likes@localhost:5432/likes_maistas_test DIRECT_U
 
 Docker Compose testinę DB `likes_maistas_test` sukuria automatiškai (`docker/init-test-db.sql`). Pirmą kartą Playwright naršyklę įdiekite `npx playwright install chromium`.
 
+Testavimo scenarijai (TS01–TS49 su panaudos atvejais, žingsniais ir testų failais) – `docs/testavimas/scenarijai.md`, rezultatai ir padengimas – `docs/testavimas/ataskaita.md`, rankinis Stripe testavimo režimo scenarijus – `docs/testavimas/stripe-rankinis.md`. Testų pavadinimai prasideda scenarijaus ID (pvz. `TS17 ...`).
+
 ## Struktūra
 
 - `prisma/schema.prisma` – duomenų modelis; DB lentelės, stulpeliai ir enum reikšmės lietuviški (D3 ER).
@@ -137,7 +140,7 @@ Docker Compose testinę DB `likes_maistas_test` sukuria automatiškai (`docker/i
 - `src/server/<modulis>/` – verslo logika; `src/lib/` – konfigūracija, DB, formatai.
 - `src/messages/lt.json` – visi sąsajos tekstai.
 - `tests/` – Vitest, `e2e/` – Playwright.
-- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`), PWA (`docs/pwa.md`).
+- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`), PWA (`docs/pwa.md`), testavimas (`docs/testavimas/`).
 
 ## Diegimas
 

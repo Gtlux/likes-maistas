@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { createRestaurantUser, createUser, expectNoHorizontalScroll, login } from "./helpers";
+import { createOfferScene, createRestaurantUser, createUser, expectNoHorizontalScroll, login } from "./helpers";
 
 test("svečias mato tik „Pasiūlymai“ ir prisijungimo mygtukus", async ({ page }) => {
   await page.goto("/");
@@ -40,4 +40,67 @@ test("sveikatos patikra", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.ok()).toBeTruthy();
   expect(await res.json()).toEqual({ status: "ok" });
+});
+
+// TS43: pagrindiniai visų rolių langai 360 px pločio ekrane – be horizontalaus slinkimo (IR3)
+test.describe("TS43 360 px ekranas", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) > 400, "tik mobilaus ekrano projektas");
+
+  test.beforeEach(async ({ page }) => {
+    // Žemėlapio plytelės testuose nereikalingos
+    await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
+  });
+
+  async function checkPages(page: import("@playwright/test").Page, paths: string[]) {
+    for (const path of paths) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("h1").first(), path).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${path}: horizontalus slinkimas`).toBeLessThanOrEqual(0);
+    }
+  }
+
+  test("svečio ir kliento langai", async ({ page }) => {
+    const { offer } = await createOfferScene();
+    await checkPages(page, [
+      "/",
+      `/pasiulymai/${offer.id}`,
+      "/prisijungti",
+      "/registracija",
+      "/taisykles",
+      "/privatumas",
+    ]);
+    const client = await createUser("CLIENT");
+    await login(page, client.email);
+    await checkPages(page, ["/rezervacijos", "/pranesimai", "/paskyra"]);
+  });
+
+  test("restorano darbuotojo langai", async ({ page }) => {
+    const { staff, offer } = await createOfferScene();
+    await login(page, staff.email);
+    await checkPages(page, [
+      "/restoranas/pasiulymai",
+      "/restoranas/pasiulymai/naujas",
+      `/restoranas/pasiulymai/${offer.id}`,
+      "/restoranas/atsiemimas",
+      "/restoranas/suvestine",
+      "/restoranas/duomenys",
+      "/restoranas/pranesimai",
+      "/restoranas/paskyra",
+    ]);
+  });
+
+  test("administratoriaus langai", async ({ page }) => {
+    const admin = await createUser("ADMIN");
+    await login(page, admin.email);
+    await checkPages(page, [
+      "/admin/restoranai",
+      "/admin/pasiulymai",
+      "/admin/vartotojai",
+      "/admin/grazinimai",
+      "/admin/pranesimai",
+      "/admin/paskyra",
+    ]);
+  });
 });
