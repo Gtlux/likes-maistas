@@ -60,7 +60,32 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: likes
+          POSTGRES_PASSWORD: likes
+          POSTGRES_DB: likes_maistas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U likes" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - name: Docker atvaizdo surinkimas (DG5)
         run: docker build -t likes-maistas:ci .
+      # Paleidžiamas kaip internete: migracijos + serveris; sveikatos patikra turi grąžinti 200
+      - name: Docker atvaizdo paleidimas
+        run: |
+          docker run -d --name app --network host \
+            -e PORT=3000 -e APP_URL=http://localhost:3000 \
+            -e DATABASE_URL=postgresql://likes:likes@localhost:5432/likes_maistas \
+            -e DIRECT_URL=postgresql://likes:likes@localhost:5432/likes_maistas \
+            -e AUTH_SECRET=ci-auth-secret-0123456789 -e CRON_SECRET=ci-cron-secret \
+            likes-maistas:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
