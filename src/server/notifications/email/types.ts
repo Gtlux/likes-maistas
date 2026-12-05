@@ -5,7 +5,7 @@ export type EmailMessage = {
   html: string;
 };
 
-/** El. pašto paslaugos sąsaja. Realizacijos: Resend ir netikra (EMAIL_PROVIDER). */
+/** El. pašto paslaugos sąsaja. Realizacijos: Resend, Brevo ir netikra (EMAIL_PROVIDER). */
 export interface EmailSender {
   send(message: EmailMessage): Promise<void>;
 }

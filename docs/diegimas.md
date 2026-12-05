@@ -100,16 +100,36 @@ Lentelių kurti nereikia: programa paleidžiama komanda `prisma migrate deploy` 
    - _Secret key_ → **„Reveal test key“** `sk_test_...` → `STRIPE_SECRET_KEY`.
 4. Webhook kuriamas įdiegus programą – 7 skyriuje.
 
-## 5. Resend: el. laiškai
+## 5. El. laiškai: Brevo (be domeno) arba Resend (su domenu)
+
+Render Free blokuoja SMTP prievadus (25, 465, 587), todėl laiškai siunčiami per HTTPS API. Resend be savo domeno siunčia **tik** paskyros savininkui (net `+` priesagos adresai atmetami su 403), todėl be domeno naudokite Brevo (S120).
+
+### 5.1. Brevo (be domeno, nemokamai iki 300 laiškų per dieną)
+
+1. [brevo.com](https://www.brevo.com) → **„Sign up free“** su tuo el. paštu, iš kurio siųsite (pvz. `likesmaistas@gmail.com`).
+2. Siuntėjo patvirtinimas: **Settings (krumpliaratis) → Senders, Domains & Dedicated IPs → Senders → „Add sender“**:
+   - _From name_: `Likusio maisto platforma`;
+   - _From email_: jūsų el. paštas → **„Add sender“** → paspauskite nuorodą Brevo atsiųstame laiške (arba įveskite kodą).
+3. API raktas: **Settings → SMTP & API → API Keys → „Generate a new API key“** → pavadinimas `likes-maistas` → nukopijuokite `xkeysib-...` → `BREVO_API_KEY`.
+4. Kintamieji:
+   ```bash
+   EMAIL_PROVIDER=brevo
+   BREVO_API_KEY=xkeysib-...
+   EMAIL_FROM=Likusio maisto platforma <likesmaistas@gmail.com>
+   ```
+   `EMAIL_FROM` adresas turi sutapti su patvirtintu siuntėju.
+5. Jei Brevo paprašo patvirtinti paskyrą (įmonės informacija, telefono numeris) – užpildykite, kitaip siuntimas gali būti sustabdytas.
+
+Laiškai iš `@gmail.com` siuntėjo per Brevo dažniau patenka į šlamštą – testuojant tikrinkite **Spam** aplanką.
+
+### 5.2. Resend (kai turite domeną)
 
 1. [resend.com](https://resend.com) → **„Sign up“**.
 2. **API Keys → „Create API Key“**:
    - _Name_: `likes-maistas`;
    - _Permission_: **Sending access**;
    - **„Add“** → nukopijuokite `re_...` → `RESEND_API_KEY`.
-3. `EMAIL_FROM`:
-   - be savo domeno: `Likusio maisto platforma <onboarding@resend.dev>` – laiškai pasieks **tik** jūsų Resend paskyros el. paštą. Demonstracijai registruokite visas paskyras tuo el. paštu su `+` priesaga (pvz. `vardas+klientas@gmail.com`, `vardas+restoranas@gmail.com`);
-   - su savo domenu: **Domains → „Add Domain“**, DNS įrašai pagal Resend nurodymus, tada `EMAIL_FROM=Likęs maistas <info@jusu-domenas.lt>`.
+3. **Domains → „Add Domain“**, DNS įrašai pagal Resend nurodymus, tada `EMAIL_PROVIDER=resend`, `EMAIL_FROM=Likęs maistas <info@jusu-domenas.lt>`. Su `onboarding@resend.dev` laiškai pasiekia tik jūsų Resend paskyros el. paštą.
 
 ## 6. Render: programa
 
@@ -144,9 +164,9 @@ STRIPE_SECRET_KEY=sk_test_...
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_laikinas   # pakeisite 7 skyriuje
 
-EMAIL_PROVIDER=resend
-RESEND_API_KEY=re_...
-EMAIL_FROM=Likusio maisto platforma <onboarding@resend.dev>
+EMAIL_PROVIDER=brevo                  # arba resend su savo domenu (5 skyrius)
+BREVO_API_KEY=xkeysib-...
+EMAIL_FROM=Likusio maisto platforma <jusu@gmail.com>
 
 GEOCODER=nominatim
 NOMINATIM_USER_AGENT=likes-maistas/1.0 (jusu@el-pastas.lt)

@@ -34,7 +34,7 @@ export const configSchema = z
       .transform((v) => v === "true"),
 
     PAYMENT_PROVIDER: z.enum(["fake", "stripe"]).default("fake"),
-    EMAIL_PROVIDER: z.enum(["fake", "resend"]).default("fake"),
+    EMAIL_PROVIDER: z.enum(["fake", "resend", "brevo"]).default("fake"),
     GEOCODER: z.enum(["fake", "nominatim"]).default("fake"),
     IMAGE_STORAGE: z.enum(["local", "supabase"]).default("local"),
 
@@ -43,6 +43,7 @@ export const configSchema = z
     STRIPE_WEBHOOK_SECRET: optionalString,
 
     RESEND_API_KEY: optionalString,
+    BREVO_API_KEY: optionalString,
     EMAIL_FROM: z.string().default("Likusio maisto platforma <onboarding@resend.dev>"),
 
     NOMINATIM_USER_AGENT: z.string().default("likes-maistas/1.0"),
@@ -69,6 +70,7 @@ export const configSchema = z
       "PAYMENT_PROVIDER=stripe",
     );
     need(c.EMAIL_PROVIDER === "resend", ["RESEND_API_KEY"], "EMAIL_PROVIDER=resend");
+    need(c.EMAIL_PROVIDER === "brevo", ["BREVO_API_KEY"], "EMAIL_PROVIDER=brevo");
     need(
       c.IMAGE_STORAGE === "supabase",
       ["S3_ENDPOINT", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"],
