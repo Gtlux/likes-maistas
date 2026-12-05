@@ -182,57 +182,63 @@ test("neegzistuojantis pasiūlymas – 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-test("IR6 sąrašo ir žemėlapio perjungimas; PT5 neveikiant žemėlapiui rodomas tik sąrašas", async ({
-  page,
-  isMobile,
-}) => {
-  const loc = uniqueLocation();
-  const r = await createRestaurantUser({ name: "Žemėlapio kepykla", lat: loc.lat, lng: loc.lng + 0.005 });
-  await prisma.offer.create({
-    data: {
-      restaurantId: r.restaurantId!,
-      title: "Žemėlapio rinkinys",
-      description: "Šviežia",
-      allergens: "NONE",
-      quantity: 3,
-      remainingQuantity: 3,
-      originalPrice: 5,
-      discountPrice: 2,
-      pickupStart: new Date(Date.now() + 3600_000),
-      pickupEnd: new Date(Date.now() + 7200_000),
-    },
-  });
-  const tile = await sharp({ create: { width: 256, height: 256, channels: 3, background: "#e5e7eb" } })
-    .png()
-    .toBuffer();
-  await page.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ status: 200, contentType: "image/png", body: tile }),
-  );
-  await page.goto(`/?lat=${loc.lat}&lng=${loc.lng}`);
-  const card = page.getByTestId("offer-card").filter({ hasText: "Žemėlapio rinkinys" });
-  const map = page.getByTestId("offers-map");
-  await expect(card).toBeVisible();
-  if (isMobile) {
-    await expect(map).toBeHidden();
-    await page.getByRole("button", { name: "Žemėlapis" }).click();
-    await expect(card).toBeHidden();
-  }
-  await expect(map).toBeVisible();
-  await expect(map.locator("path.leaflet-interactive")).toHaveCount(2); // vieta + pasiūlymas
-  await map.locator("path.leaflet-interactive").nth(1).click({ force: true });
-  await expect(map.getByRole("link", { name: "Peržiūrėti" })).toBeVisible();
-  if (isMobile) {
-    await page.getByRole("button", { name: "Sąrašas" }).click();
-    await expect(card).toBeVisible();
-  }
+// Service worker pats siunčia kitų domenų užklausas, o jų `page.route` neperima: perkrovus puslapį plytelės būtų
+// kraunamos iš tikro OSM ir PT5 gedimo imitacija neveiktų (CI turi internetą).
+test.describe("be service worker", () => {
+  test.use({ serviceWorkers: "block" });
 
-  // PT5: plytelės nepasiekiamos – lieka tik sąrašas
-  await page.unrouteAll({ behavior: "ignoreErrors" });
-  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
-  await page.reload();
-  // Telefone paslėptas žemėlapis plytelių nekrauna – gedimas paaiškėja jį atidarius
-  if (isMobile) await page.getByRole("button", { name: "Žemėlapis" }).click();
-  await expect(page.getByText("Žemėlapis šiuo metu nepasiekiamas – rodomas tik sąrašas.")).toBeVisible();
-  await expect(card).toBeVisible();
-  await expect(page.getByRole("button", { name: "Žemėlapis" })).toHaveCount(0);
+  test("IR6 sąrašo ir žemėlapio perjungimas; PT5 neveikiant žemėlapiui rodomas tik sąrašas", async ({
+    page,
+    isMobile,
+  }) => {
+    const loc = uniqueLocation();
+    const r = await createRestaurantUser({ name: "Žemėlapio kepykla", lat: loc.lat, lng: loc.lng + 0.005 });
+    await prisma.offer.create({
+      data: {
+        restaurantId: r.restaurantId!,
+        title: "Žemėlapio rinkinys",
+        description: "Šviežia",
+        allergens: "NONE",
+        quantity: 3,
+        remainingQuantity: 3,
+        originalPrice: 5,
+        discountPrice: 2,
+        pickupStart: new Date(Date.now() + 3600_000),
+        pickupEnd: new Date(Date.now() + 7200_000),
+      },
+    });
+    const tile = await sharp({ create: { width: 256, height: 256, channels: 3, background: "#e5e7eb" } })
+      .png()
+      .toBuffer();
+    await page.route("https://tile.openstreetmap.org/**", (route) =>
+      route.fulfill({ status: 200, contentType: "image/png", body: tile }),
+    );
+    await page.goto(`/?lat=${loc.lat}&lng=${loc.lng}`);
+    const card = page.getByTestId("offer-card").filter({ hasText: "Žemėlapio rinkinys" });
+    const map = page.getByTestId("offers-map");
+    await expect(card).toBeVisible();
+    if (isMobile) {
+      await expect(map).toBeHidden();
+      await page.getByRole("button", { name: "Žemėlapis" }).click();
+      await expect(card).toBeHidden();
+    }
+    await expect(map).toBeVisible();
+    await expect(map.locator("path.leaflet-interactive")).toHaveCount(2); // vieta + pasiūlymas
+    await map.locator("path.leaflet-interactive").nth(1).click({ force: true });
+    await expect(map.getByRole("link", { name: "Peržiūrėti" })).toBeVisible();
+    if (isMobile) {
+      await page.getByRole("button", { name: "Sąrašas" }).click();
+      await expect(card).toBeVisible();
+    }
+
+    // PT5: plytelės nepasiekiamos – lieka tik sąrašas
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+    await page.reload();
+    // Telefone paslėptas žemėlapis plytelių nekrauna – gedimas paaiškėja jį atidarius
+    if (isMobile) await page.getByRole("button", { name: "Žemėlapis" }).click();
+    await expect(page.getByText("Žemėlapis šiuo metu nepasiekiamas – rodomas tik sąrašas.")).toBeVisible();
+    await expect(card).toBeVisible();
+    await expect(page.getByRole("button", { name: "Žemėlapis" })).toHaveCount(0);
+  });
 });
