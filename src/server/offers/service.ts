@@ -51,7 +51,7 @@ function checkPhotoUrl(url: string, restaurantId: number): string | null {
 }
 
 async function getOwnOfferForUpdate(tx: Tx, user: User, offerId: number) {
-  const restaurant = await getOwnRestaurant(user);
+  const restaurant = await getOwnRestaurant(user, tx);
   const offer = await lockOffer(tx, offerId);
   // SR3: svetimas pasiūlymas – kaip neegzistuojantis
   if (!offer || offer.restaurantId !== restaurant.id) throw new DomainError("offers.notFound");

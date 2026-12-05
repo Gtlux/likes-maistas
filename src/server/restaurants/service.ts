@@ -1,4 +1,4 @@
-import type { Restaurant, RestaurantStatus, User } from "@prisma/client";
+import type { Prisma, Restaurant, RestaurantStatus, User } from "@prisma/client";
 
 import { getConfig } from "@/lib/config";
 import { prisma } from "@/lib/db";
@@ -189,9 +189,16 @@ export async function rejectRestaurant(adminId: number, restaurantId: number, in
 // ---------- R12–R13 restorano duomenys ----------
 
 /** Restoranas, kurį valdo paskyra (SR3: darbuotojas mato tik savo restoraną). */
-export async function getOwnRestaurant(user: Pick<User, "role" | "restaurantId">): Promise<Restaurant> {
+/**
+ * Transakcijos viduje būtina perduoti `db = tx`: su `connection_limit=1` (Supabase pooler) užklausa per
+ * `prisma` lauktų vienintelio transakcijos užimto ryšio, kol transakcija baigtųsi pagal laiką (S122).
+ */
+export async function getOwnRestaurant(
+  user: Pick<User, "role" | "restaurantId">,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<Restaurant> {
   if (user.role !== "RESTAURANT" || !user.restaurantId) throw new DomainError("errors.forbidden");
-  return prisma.restaurant.findUniqueOrThrow({ where: { id: user.restaurantId } });
+  return db.restaurant.findUniqueOrThrow({ where: { id: user.restaurantId } });
 }
 
 function requireApproved(r: Restaurant) {
