@@ -13,33 +13,45 @@ export interface PayoutAccounts {
   getAccount(accountId: string): Promise<PayoutAccountInfo | null>;
 }
 
+/**
+ * Stripe Accounts v2 (S121): naujoms Connect platformoms v1 `accounts.create` nebeleidžiamas.
+ * Paskyra – „recipient“ konfigūracija (atskiri mokėjimai ir pervedimai), Express skydelis.
+ */
 export class StripePayoutAccounts implements PayoutAccounts {
   async createAccount(input: { restaurantId: number; email: string; country: string }) {
-    const account = await getStripe().accounts.create({
-      type: "express",
-      country: input.country,
-      email: input.email,
-      capabilities: { transfers: { requested: true } },
+    const account = await getStripe().v2.core.accounts.create({
+      contact_email: input.email,
+      dashboard: "express",
+      identity: { country: input.country.toLowerCase() },
+      configuration: {
+        recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } },
+      },
+      defaults: { responsibilities: { fees_collector: "application", losses_collector: "application" } },
       metadata: { restaurantId: String(input.restaurantId) },
     });
     return account.id;
   }
 
   async onboardingLink(accountId: string, returnUrl: string, refreshUrl: string) {
-    const link = await getStripe().accountLinks.create({
+    const link = await getStripe().v2.core.accountLinks.create({
       account: accountId,
-      type: "account_onboarding",
-      return_url: returnUrl,
-      refresh_url: refreshUrl,
+      use_case: {
+        type: "account_onboarding",
+        account_onboarding: { return_url: returnUrl, refresh_url: refreshUrl },
+      },
     });
     return link.url;
   }
 
   async getAccount(accountId: string) {
     try {
-      const a = await getStripe().accounts.retrieve(accountId);
+      const a = await getStripe().v2.core.accounts.retrieve(accountId, { include: ["requirements"] });
       const rid = Number(a.metadata?.restaurantId);
-      return { id: a.id, restaurantId: Number.isInteger(rid) ? rid : null, detailsSubmitted: a.details_submitted };
+      // Duomenys pateikti, kai neliko vartotojo laukiančių dabar privalomų reikalavimų.
+      const missing = (a.requirements?.entries ?? []).some(
+        (e) => e.awaiting_action_from === "user" && e.minimum_deadline.status !== "eventually_due",
+      );
+      return { id: a.id, restaurantId: Number.isInteger(rid) ? rid : null, detailsSubmitted: !missing };
     } catch {
       return null;
     }
