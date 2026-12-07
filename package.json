@@ -21,6 +21,7 @@
     "postinstall": "prisma generate",
     "postbuild": "node scripts/copy-standalone-assets.mjs",
     "create-admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "db:demo-offers": "tsx --env-file-if-exists=.env scripts/demo-offers.ts",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

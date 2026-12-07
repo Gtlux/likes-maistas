@@ -29,7 +29,7 @@ npm run db:seed
 npm run dev
 ```
 
-Demonstracinės paskyros (slaptažodis `Demo12345`): `admin@demo.lt` (administratorius), `kepykla@demo.lt`, `kavine@demo.lt`, `restoranas@demo.lt` (restoranai; „Upė“ dar be išmokų sąskaitos), `parduotuve@demo.lt` (registracija laukia patvirtinimo), `jonas@demo.lt`, `ona@demo.lt` (klientai). `npm run db:seed -- --reset` išvalo DB ir įkelia duomenis iš naujo.
+Demonstracinės paskyros (slaptažodis `Demo12345`): `admin@demo.lt` (administratorius), `kepykla@demo.lt`, `kavine@demo.lt`, `restoranas@demo.lt` (restoranai; „Upė“ dar be išmokų sąskaitos), `parduotuve@demo.lt` (registracija laukia patvirtinimo), `jonas@demo.lt`, `ona@demo.lt` (klientai). `npm run db:seed -- --reset` išvalo DB ir įkelia duomenis iš naujo. `npm run db:demo-offers` esamiems restoranams prideda pasiūlymų šiandienai ir rytojui 18:00–21:00 (žr. `docs/diegimas.md` 9 skyrių).
 
 ## Aplinkos kintamieji
 

@@ -251,6 +251,18 @@ DATABASE_URL="<DIRECT_URL>" DIRECT_URL="<DIRECT_URL>" npm run db:seed:demo
 - iškart pakeiskite paskyrų slaptažodžius (bendras `Demo12345` yra README faile) arba užblokuokite nereikalingas paskyras – ypač `admin@demo.lt`;
 - demonstraciniai restoranai turi netikras išmokų sąskaitas (`acct_fake_...`), todėl išmokos jiems nepavyks, kol restorano darbuotojas **„Restorano duomenys“ → „Susieti kitą Stripe paskyrą“** nesusies Stripe testinės paskyros.
 
+**Pasiūlymai pristatymui.** Esamiems patvirtintiems restoranams su išmokų sąskaita sukuriama po tris pasiūlymus šiandienai ir rytojui (atsiėmimas 18:00–21:00 Vilniaus laiku, nuotraukos – `public/demo/`). Vartotojai ir restoranai nekuriami. Pirmiau galima pažiūrėti, kas bus sukurta (`--dry-run`):
+
+```bash
+DATABASE_URL="<DIRECT_URL>" DIRECT_URL="<DIRECT_URL>" npm run db:demo-offers -- --dry-run
+```
+
+```bash
+DATABASE_URL="<DIRECT_URL>" DIRECT_URL="<DIRECT_URL>" npm run db:demo-offers
+```
+
+Kitas laikas ar dienos: `-- --days 0 --from 17:00 --to 22:00`. Pakartotinai paleidus jau esantys pasiūlymai nedubliuojami. Pranešimai klientams apie naujus pasiūlymus nesiunčiami.
+
 ## 10. cron-job.org: laiko užduotys
 
 1. [cron-job.org](https://cron-job.org) → **„Sign up“** → patvirtinkite el. paštą.
