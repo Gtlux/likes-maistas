@@ -261,7 +261,7 @@ DATABASE_URL="<DIRECT_URL>" DIRECT_URL="<DIRECT_URL>" npm run db:demo-offers -- 
 DATABASE_URL="<DIRECT_URL>" DIRECT_URL="<DIRECT_URL>" npm run db:demo-offers
 ```
 
-Kitas laikas ar dienos: `-- --days 0 --from 17:00 --to 22:00`. Pakartotinai paleidus jau esantys pasiūlymai nedubliuojami. Pranešimai klientams apie naujus pasiūlymus nesiunčiami.
+Kitas laikas ar dienos: `-- --days 0 --from 17:00 --to 22:00`. Tą patį galima padaryti be Node.js: `scripts/demo-offers.sql` turinį įklijuoti į Supabase **SQL Editor** ir spausti **„Run“**. Pakartotinai paleidus jau esantys pasiūlymai nedubliuojami. Pranešimai klientams apie naujus pasiūlymus nesiunčiami.
 
 ## 10. cron-job.org: laiko užduotys
 
