@@ -142,7 +142,7 @@ Testavimo scenarijai (TS01–TS49 su panaudos atvejais, žingsniais ir testų fa
 - `src/server/<modulis>/` – verslo logika; `src/lib/` – konfigūracija, DB, formatai.
 - `src/messages/lt.json` – visi sąsajos tekstai.
 - `tests/` – Vitest, `e2e/` – Playwright.
-- `docs/` – planas, D1–D3, maketai, priimti sprendimai (`docs/sprendimai.md`), PWA (`docs/pwa.md`), testavimas (`docs/testavimas/`).
+- `docs/` – planas, D1–D4 (D4 – prototipas, testavimas ir diegimas), maketai, priimti sprendimai (`docs/sprendimai.md`), PWA (`docs/pwa.md`), testavimas (`docs/testavimas/`).
 
 ## Diegimas
 
